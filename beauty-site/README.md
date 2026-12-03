@@ -13,11 +13,9 @@ Statik, derleme gerektirmeyen tek sayfa site. `index.html` dosyasını tarayıc�
 - 3D tilt + parlama efektli hizmet kartları, manyetik butonlar, özel imleç, scroll reveal, sayaçlar, yorum slaytı
 
 ## Görseller
-Hero ve hizmet kartı görselleri Higgsfield (GPT Image 2.6) ile üretildi ve Higgsfield CDN'inden yükleniyor.
-Kalıcı yayın için bu 4 görseli indirip `assets/` klasörüne koymanız ve `index.html` içindeki URL'leri güncellemeniz önerilir.
+Hero ve hizmet kartı görselleri Higgsfield (GPT Image 2.6) ile üretildi ve `assets/` klasöründe WebP olarak duruyor.
 
 **Hero videosu:** Higgsfield'da üreteceğiniz videoyu `assets/hero.mp4` adıyla kaydedin; sayfa onu otomatik olarak arka planda (sessiz, döngüde) oynatır. Dosya yoksa 3D sahne tek başına çalışır.
-Görsel yüklenemezse yerine degrade gösterilir.
 
 ## Notlar
 - Randevu formu şu an istemci tarafında doğrulama yapar; gerçek gönderim için bir backend/form servisi bağlanmalıdır.

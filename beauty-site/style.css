@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --bg: #0b0908;
   --bg-2: #14100d;
   --surface: #1b1612;
@@ -113,7 +114,7 @@ body.loaded .loader { opacity: 0; visibility: hidden; }
 .hero.has-video .hero__video { opacity: 1; }
 .hero.has-video #hero-canvas { opacity: .55; }
 #hero-canvas { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; }
-.hero__veil { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(11,9,8,.92) 0%, rgba(11,9,8,.55) 45%, rgba(11,9,8,.1) 100%), linear-gradient(0deg, var(--bg) 0%, transparent 30%); }
+.hero__veil { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(11,9,8,.9) 0%, rgba(11,9,8,.6) 40%, rgba(11,9,8,.15) 75%), linear-gradient(0deg, var(--bg) 0%, transparent 30%); }
 .hero__content { max-width: 720px; }
 .eyebrow { font-size: 12px; letter-spacing: .32em; text-transform: uppercase; color: var(--gold); margin-bottom: 24px; }
 .hero__title { font: 300 clamp(48px, 9vw, 124px)/.98 var(--serif); letter-spacing: -.01em; margin-bottom: 30px; }
@@ -255,8 +256,8 @@ h2 { font: 300 clamp(38px, 5.5vw, 76px)/1.04 var(--serif); letter-spacing: -.01e
 @media (hover: none) { .cursor { display: none; } }
 
 /* ---------- Reveal ---------- */
-.reveal { opacity: 0; transform: translateY(36px); transition: opacity 1.1s var(--ease), transform 1.1s var(--ease); }
-.reveal.is-in { opacity: 1; transform: none; }
+.reveal { transition: opacity 1.1s var(--ease), transform 1.1s var(--ease); }
+.reveal.is-pre { opacity: 0; transform: translateY(36px); }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1080px) {

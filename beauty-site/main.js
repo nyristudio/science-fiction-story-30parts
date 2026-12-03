@@ -4,8 +4,8 @@
 
   /* ---------------- Loader ---------------- */
   const finishLoad = () => document.body.classList.add('loaded');
-  window.addEventListener('load', () => setTimeout(finishLoad, 500));
-  setTimeout(finishLoad, 3500); // safety net
+  window.addEventListener('load', () => setTimeout(finishLoad, 300));
+  setTimeout(finishLoad, 1500); // safety net
 
   /* ---------------- Hero video (optional) ---------------- */
   const heroVideo = document.querySelector('.hero__video');
@@ -67,11 +67,15 @@
     entries.forEach((en) => {
       if (!en.isIntersecting) return;
       en.target.classList.add('is-in');
+      en.target.classList.remove('is-pre');
       io.unobserve(en.target);
     });
   }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+  // Elements start visible; only those below the first screen are hidden and then revealed.
   document.querySelectorAll('.reveal, .step').forEach((el, i) => {
+    if (el.getBoundingClientRect().top < window.innerHeight) { el.classList.add('is-in'); return; }
     el.style.transitionDelay = `${(i % 4) * 90}ms`;
+    if (el.classList.contains('reveal') && !reduceMotion) el.classList.add('is-pre');
     io.observe(el);
   });
 
@@ -303,9 +307,6 @@
     const group = new THREE.Group();
     scene.add(group);
 
-    const blobMat = liquidGold(0.16);
-    const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(1.15, 64), blobMat);
-    group.add(blob);
 
     const ringMat = new THREE.MeshBasicMaterial({ color: 0xe8c48e, transparent: true, opacity: 0.35 });
     const rings = [2.0, 2.45, 2.95].map((rad, i) => {
@@ -339,8 +340,8 @@
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       // keep object on right side on desktop, centred-high on mobile
-      if (w > 900) group.position.set(2.6, 0.1, 0);
-      else group.position.set(0, 2.4, -4);
+      // rings circle the sphere in the Higgsfield hero image (centre, upper third)
+      group.position.set(0, 0.7, 0);
     };
 
     scenes.push({
@@ -348,15 +349,12 @@
       render: (t) => {
         mouse.x += (mouse.tx - mouse.x) * 0.05;
         mouse.y += (mouse.ty - mouse.y) * 0.05;
-        blobMat.uniforms.uTime.value = t;
         pearlMat.uniforms.uTime.value = t;
         dust.material.uniforms.uTime.value = t;
         const scrollP = Math.min(window.scrollY / window.innerHeight, 1);
-        group.rotation.y = t * 0.12 + mouse.x * 0.35;
+        group.rotation.y = t * 0.12 + mouse.x * 0.2;
         group.rotation.x = mouse.y * 0.2 + scrollP * 0.6;
-        group.position.y += ((window.innerWidth > 900 ? 0.1 : 2.4) - scrollP * 1.5 - group.position.y) * 0.08;
-        blob.rotation.y = t * 0.2;
-        blob.position.y = Math.sin(t * 0.8) * 0.12;
+        group.position.y += (0.7 - scrollP * 1.5 - group.position.y) * 0.08;
         rings.forEach((r, i) => { r.rotation.z = t * (0.08 + i * 0.04) * (i % 2 ? -1 : 1); });
         pearls.forEach((p) => {
           const u = p.userData, a = u.o + t * u.s;
