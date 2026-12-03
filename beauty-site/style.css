@@ -159,6 +159,9 @@ h2 { font: 300 clamp(38px, 5.5vw, 76px)/1.04 var(--serif); letter-spacing: -.01e
   transform: scale(1.04) translateZ(0); transition: transform 1.2s var(--ease);
 }
 .card:hover .card__media { transform: scale(1.12); }
+.card__media { position: relative; }
+.card__media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1s var(--ease); }
+.card__media.has-video video { opacity: 1; }
 .card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(11,9,8,.96) 18%, transparent 60%); pointer-events: none; }
 .card__body { position: absolute; inset: auto 0 0; z-index: 2; padding: 32px; transform: translateZ(40px); }
 .card__no { font: italic 400 16px var(--serif); color: var(--gold); }

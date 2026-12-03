@@ -18,6 +18,32 @@
     heroVideo.querySelector('source').addEventListener('error', () => heroVideo.remove());
   }
 
+  /* ---------------- Service card videos (optional) ----------------
+     assets/serum.mp4, assets/gua-sha.mp4, assets/spa.mp4 varsa:
+     görünür olunca yüklenir; masaüstünde hover'da, mobilde ekrandayken oynar. */
+  document.querySelectorAll('.card__media video[data-src]').forEach((v) => {
+    const media = v.parentElement;
+    const card = v.closest('.card');
+    let ready = false;
+    const play = () => { if (ready && !reduceMotion) v.play().catch(() => {}); };
+    const pause = () => v.pause();
+    v.addEventListener('loadeddata', () => {
+      ready = true;
+      media.classList.add('has-video');
+      if (isTouch || card.matches(':hover')) play();
+    });
+    v.addEventListener('error', () => v.remove());
+    const vio = new IntersectionObserver(([en]) => {
+      if (en.isIntersecting && !v.src) { v.src = v.dataset.src; v.load(); }
+      if (isTouch) (en.isIntersecting ? play() : pause());
+    }, { threshold: 0.35 });
+    vio.observe(media);
+    if (!isTouch) {
+      card.addEventListener('pointerenter', play);
+      card.addEventListener('pointerleave', pause);
+    }
+  });
+
   /* ---------------- Nav ---------------- */
   const nav = document.querySelector('.nav');
   const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 40);
