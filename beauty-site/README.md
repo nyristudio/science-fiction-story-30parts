@@ -6,7 +6,7 @@ Statik, derleme gerektirmeyen tek sayfa site. `index.html` dosyasını tarayıc�
 - `index.html` — içerik ve bölümler (Hero, Hizmetler, Deneyim, Ritüel, Üyelik, Yorumlar, Randevu)
 - `style.css` — tasarım sistemi (siyah / şampanya altını, Cormorant Garamond + Inter), responsive ve `prefers-reduced-motion` desteği
 - `main.js` — Three.js (r128) ile gerçek zamanlı 3D sahneler ve UI etkileşimleri
-- `journey.js` — kaydırmaya bağlı 3D yolculuk: kamera üç altın kemerden geçer, 3D serum şişesi eşlik eder, sonda kubbeli rotundada tavandaki görsele yükselir
+- `journey.js` — kaydırmaya bağlı 3D yolculuk: kamera üç altın kemerden geçer, Higgsfield serum görselinden dekupe edilmiş gerçek şişe tablodan kopup eşlik eder, sonda kubbeli rotundada tavandaki görsele yükselir
 
 ## 3D & Animasyon
 - **Hero:** shader ile sıvı altın küre, dönen ince halkalar, yörüngedeki inciler, altın toz parçacıkları; fare ve scroll ile parallax

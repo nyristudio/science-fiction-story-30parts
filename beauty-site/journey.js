@@ -178,31 +178,50 @@
   rotLight.position.set(0, 12, 0);
   rot.add(rotLight);
 
-  /* ---------- the hero object: gold serum bottle ---------- */
+  /* ---------- the hero object: the real Higgsfield serum bottle ----------
+     A clean cut-out of the photographed bottle (assets/bottle.webp) shown as a
+     camera-facing card: it floats, leans into its motion and catches a moving
+     light sweep, like a product film — no fake geometry. */
+  const BOTTLE_H = 4.4, BOTTLE_W = BOTTLE_H * (297 / 796);
   const bottle = new THREE.Group();
-  {
-    const prof = [[0, -1.6], [0.78, -1.6], [0.86, -1.48], [0.87, 0.6], [0.8, 0.92], [0.46, 1.15], [0.33, 1.26], [0.33, 1.52], [0, 1.52]]
-      .map(([x, y]) => new THREE.Vector2(x, y));
-    const glass = new THREE.Mesh(new THREE.LatheGeometry(prof, 72), new THREE.MeshPhysicalMaterial({
-      color: 0xfff4e8, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.22,
-      clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 2, side: THREE.DoubleSide, depthWrite: false
-    }));
-    const liqProf = [[0, -1.5], [0.77, -1.5], [0.78, 0.45], [0, 0.45]].map(([x, y]) => new THREE.Vector2(x, y));
-    const liquid = new THREE.Mesh(new THREE.LatheGeometry(liqProf, 72), new THREE.MeshStandardMaterial({
-      color: 0xa8601a, roughness: 0.12, metalness: 0.75, emissive: 0x2a1203, envMapIntensity: 1.6
-    }));
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.885, 0.885, 0.55, 72, 1, true), goldMat);
-    band.position.y = -0.55;
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.06, 12, 48), goldMat);
-    collar.rotation.x = Math.PI / 2;
-    collar.position.y = 1.52;
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.44, 0.6, 48), goldMat);
-    cap.position.y = 1.83;
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.36, 40, 40), new THREE.MeshPhysicalMaterial({ color: 0x1a120d, roughness: 0.25, clearcoat: 1, envMapIntensity: 1.2 }));
-    bulb.scale.set(1, 1.45, 1);
-    bulb.position.y = 2.45;
-    bottle.add(liquid, glass, band, collar, cap, bulb);
+  const bottleUniforms = { uMap: { value: null }, uSweep: { value: -1 }, uOpacity: { value: 0 }, uFree: { value: 0 } };
+  const bottleCard = new THREE.Mesh(
+    new THREE.PlaneGeometry(BOTTLE_W, BOTTLE_H),
+    new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, uniforms: bottleUniforms,
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+      fragmentShader: `
+        uniform sampler2D uMap; uniform float uSweep; uniform float uOpacity; uniform float uFree; varying vec2 vUv;
+        void main(){
+          vec4 c = texture2D(uMap, vUv);
+          // diagonal light sweep across the glass and gold collar
+          float d = (vUv.x * .55 + vUv.y) - uSweep;
+          float band = exp(-d*d*180.) * .55 + exp(-d*d*16.) * .12;
+          c.rgb += vec3(1., .93, .8) * band * c.a * uFree;
+          gl_FragColor = vec4(c.rgb, c.a * uOpacity);
+        }`
+    })
+  );
+  if (A.bottle) {
+    loader.load(A.bottle, (t) => {
+      t.anisotropy = 8;
+      t.minFilter = THREE.LinearMipmapLinearFilter;
+      bottleUniforms.uMap.value = t;
+    });
   }
+  // soft warm glow behind the bottle
+  const glowTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d');
+    const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    r.addColorStop(0, 'rgba(255,214,150,.55)'); r.addColorStop(.4, 'rgba(255,190,110,.18)'); r.addColorStop(1, 'rgba(255,190,110,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  })();
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(BOTTLE_H * 1.5, BOTTLE_H * 1.5),
+    new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false }));
+  glow.position.set(0, -BOTTLE_H * 0.12, -0.05);
+  bottle.add(glow, bottleCard);
   scene.add(bottle);
 
   /* ---------- gold dust along the whole path ---------- */
@@ -291,6 +310,10 @@
   };
 
   let p = progress();
+  let lastBx = 0;
+  const PAINTED = new THREE.Vector3(), TMP = new THREE.Vector3();
+  // painted bottle in serum.webp spans 776 of 1120 px on a 22-unit-tall plane
+  const PAINTED_SCALE = (776 / 1120) * 22 / BOTTLE_H;
   const look = new THREE.Vector3(), fwd = new THREE.Vector3();
   const clock = new THREE.Clock();
 
@@ -311,10 +334,25 @@
     // bottle: scale sideways offsets on narrow screens so it stays in frame
     const bp = bottlePath.getPoint(p);
     const sx = clamp(camera.aspect / 1.5, 0.35, 1);
-    bottle.position.set(bp.x * sx, bp.y + Math.sin(t * 1.2) * 0.12, bp.z);
-    bottle.rotation.set(Math.sin(p * 14) * 0.45 - up * 0.6, p * Math.PI * 7 + t * 0.25, Math.sin(p * 9) * 0.3);
-    bottle.scale.setScalar(0.72 + up * 0.25);
-
+    // Chapter I: the bottle lifts out of the serum painting. While the painting is
+    // on screen the card sits exactly over the painted bottle (same pixels), then it
+    // crossfades in as the painting dissolves and flies off along its path.
+    const paint0 = arches[0].plane ? clamp((cp.z - (arches[0].z - 2.5)) / 6) : 0;
+    const emerge = 1 - paint0;
+    const fly = smooth(-2.5, -11, cp.z);
+    const free = fly;                         // 0 = locked to painting, 1 = free flight
+    PAINTED.set(0, 3.28, arches[0].z - 7.95);
+    TMP.set(bp.x * sx, bp.y + Math.sin(t * 1.1) * 0.14 * free, bp.z);
+    bottle.position.copy(PAINTED).lerp(TMP, free);
+    const lean = clamp((bp.x - lastBx) * 5, -0.12, 0.12) * free;
+    lastBx += (bp.x - lastBx) * 0.05;
+    bottle.quaternion.copy(camera.quaternion);
+    bottle.rotateZ(-lean + Math.sin(t * 0.7) * 0.03 * free);
+    bottle.scale.setScalar(PAINTED_SCALE + (1 + up * 0.15 - PAINTED_SCALE) * free);
+    bottleUniforms.uOpacity.value = bottleUniforms.uMap.value ? smooth(0, 0.12, emerge) : 0;
+    bottleUniforms.uFree.value = free;
+    glow.material.opacity = free;
+    bottleUniforms.uSweep.value = ((t * 0.18 + p * 3) % 1.6) - 0.3;
     key.position.set(cp.x + 6, cp.y + 8, cp.z + 4);
     key.target.position.copy(bottle.position);
 
