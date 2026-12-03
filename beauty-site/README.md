@@ -6,11 +6,15 @@ Statik, derleme gerektirmeyen tek sayfa site. `index.html` dosyasını tarayıc�
 - `index.html` — içerik ve bölümler (Hero, Hizmetler, Deneyim, Ritüel, Üyelik, Yorumlar, Randevu)
 - `style.css` — tasarım sistemi (siyah / şampanya altını, Cormorant Garamond + Inter), responsive ve `prefers-reduced-motion` desteği
 - `main.js` — Three.js (r128) ile gerçek zamanlı 3D sahneler ve UI etkileşimleri
+- `journey.js` — kaydırmaya bağlı 3D yolculuk: kamera üç altın kemerden geçer, 3D serum şişesi eşlik eder, sonda kubbeli rotundada tavandaki görsele yükselir
 
 ## 3D & Animasyon
 - **Hero:** shader ile sıvı altın küre, dönen ince halkalar, yörüngedeki inciler, altın toz parçacıkları; fare ve scroll ile parallax
 - **Deneyim:** sürüklenerek döndürülebilen 3D altın küre (ataletli), kaide ve torus-knot hale
 - 3D tilt + parlama efektli hizmet kartları, manyetik butonlar, özel imleç, scroll reveal, sayaçlar, yorum slaytı
+
+## Yerelde açma
+3D dokular `file://` ile yüklenmez; klasörde `python3 -m http.server` çalıştırıp `http://localhost:8000` adresinden açın (GitHub Pages, Netlify vb. sorunsuz çalışır).
 
 ## Görseller
 Hero ve hizmet kartı görselleri Higgsfield (GPT Image 2.6) ile üretildi ve `assets/` klasöründe WebP olarak duruyor.

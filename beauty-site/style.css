@@ -297,3 +297,77 @@ h2 { font: 300 clamp(38px, 5.5vw, 76px)/1.04 var(--serif); letter-spacing: -.01e
   .reveal { opacity: 1; transform: none; }
   .hero__title .line > span { transform: none; }
 }
+
+/* ---------- Scroll journey ---------- */
+.journey { position: relative; height: 720vh; background: var(--bg); }
+.journey__sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+#journey-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.journey__shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 50%, transparent 55%, rgba(11,9,8,.75) 100%),
+    linear-gradient(0deg, rgba(11,9,8,.7) 0%, transparent 30%),
+    linear-gradient(180deg, rgba(11,9,8,.55) 0%, transparent 18%);
+}
+.journey__index {
+  position: absolute; left: var(--pad); top: 50%; transform: translateY(-50%); z-index: 3;
+  display: flex; gap: 18px; align-items: stretch;
+}
+.journey__index ol { list-style: none; display: grid; gap: 6px; }
+.journey__index button {
+  display: flex; align-items: baseline; gap: 12px; min-height: 36px; background: none; border: 0; cursor: pointer;
+  font: 400 12px var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--muted);
+  transition: color .5s var(--ease), transform .5s var(--ease);
+}
+.journey__index button span { font: italic 400 15px var(--serif); letter-spacing: 0; color: var(--gold); width: 22px; }
+.journey__index li.is-active button { color: var(--ink); transform: translateX(6px); }
+.journey__bar { width: 1px; background: var(--line); position: relative; overflow: hidden; }
+.journey__bar i { position: absolute; inset: 0; background: var(--gold); transform-origin: top; transform: scaleY(0); }
+
+.chapter {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  display: grid; align-items: center; justify-items: start;
+  padding: 0 var(--pad) 0 calc(var(--pad) + 200px);
+}
+.chapter > * { grid-area: 1 / 1; will-change: transform, opacity, filter; }
+.chapter--right { justify-items: end; padding: 0 var(--pad); }
+.chapter--right .chapter__title { text-align: right; }
+.chapter--center { justify-items: center; text-align: center; padding: 0 var(--pad); }
+.chapter__title {
+  font: 300 clamp(76px, 15vw, 240px)/.86 var(--serif); letter-spacing: -.02em; margin: 0;
+  background: linear-gradient(180deg, #fff6e8 20%, var(--gold-2) 70%, var(--gold));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 6px 30px rgba(0,0,0,.8));
+}
+.chapter__detail {
+  max-width: 440px; pointer-events: auto;
+  padding: 30px 32px; border: 1px solid rgba(232,214,186,.18);
+  background: rgba(14,11,9,.58); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+}
+.chapter__detail .eyebrow { margin-bottom: 14px; }
+.chapter__detail h3 { font: 400 clamp(26px, 2.6vw, 34px)/1.1 var(--serif); margin-bottom: 12px; text-wrap: balance; }
+.chapter__detail p { color: var(--muted); font-size: 15px; }
+.chapter__meta { margin-top: 18px; font-size: 12px !important; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-2) !important; }
+.chapter--center .chapter__detail .btn { margin-top: 22px; }
+.journey__hint {
+  position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 3;
+  font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--muted);
+}
+
+/* scroll-linked marquee is driven from JS */
+.marquee__track.is-js { animation: none; }
+
+@media (max-width: 1080px) {
+  .journey { height: 640vh; }
+  .journey__index { top: auto; bottom: 22px; left: var(--pad); right: var(--pad); transform: none; flex-direction: column; gap: 10px; }
+  .journey__index ol { display: flex; justify-content: space-between; }
+  .journey__index button { font-size: 10px; letter-spacing: .16em; gap: 6px; }
+  .journey__index li.is-active button { transform: none; }
+  .journey__bar { width: 100%; height: 1px; order: 2; }
+  .journey__bar i { transform-origin: left; }
+  .journey__hint { display: none; }
+  .chapter, .chapter--right, .chapter--center { padding: 96px var(--pad) 120px; align-items: end; justify-items: center; text-align: center; }
+  .chapter--right .chapter__title { text-align: center; }
+  .chapter__title { font-size: clamp(64px, 21vw, 150px); align-self: start; margin-top: 4vh; }
+  .chapter__detail { padding: 22px; max-width: 520px; }
+}

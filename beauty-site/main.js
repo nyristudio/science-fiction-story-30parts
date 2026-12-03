@@ -44,6 +44,39 @@
     }
   });
 
+  /* ---------------- Scroll-linked motion ----------------
+     Marquee speeds up and follows the scroll direction; card
+     images drift (parallax) as they pass through the viewport. */
+  let lastY = window.scrollY, vel = 0;
+  const track = document.querySelector('.marquee__track');
+  const medias = [...document.querySelectorAll('.card__media')];
+  if (!reduceMotion) {
+    if (track) track.classList.add('is-js');
+    let mx = 0, dir = 1;
+    const scrollFx = () => {
+      const y = window.scrollY;
+      vel += ((y - lastY) - vel) * 0.2;
+      lastY = y;
+      if (Math.abs(vel) > 0.5) dir = Math.sign(vel);
+      if (track) {
+        const half = track.scrollWidth / 2;
+        mx -= (0.6 + Math.min(Math.abs(vel) * 0.35, 18)) * dir;
+        if (mx <= -half) mx += half;
+        if (mx > 0) mx -= half;
+        track.style.transform = `translate3d(${mx}px,0,0) skewX(${Math.max(-10, Math.min(10, -vel * 0.2))}deg)`;
+      }
+      const vh = window.innerHeight;
+      medias.forEach((m) => {
+        const r = m.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > vh) return;
+        const off = ((r.top + r.height / 2) - vh / 2) / vh; // -1..1
+        m.style.backgroundPosition = `center calc(50% + ${off * 40}px)`;
+      });
+      requestAnimationFrame(scrollFx);
+    };
+    scrollFx();
+  }
+
   /* ---------------- Nav ---------------- */
   const nav = document.querySelector('.nav');
   const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 40);

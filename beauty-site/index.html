@@ -63,7 +63,7 @@
         <p class="hero__lead reveal">Kişiye özel cilt ritüelleri, ileri estetik teknolojiler ve sessiz bir lüksün buluştuğu özel güzellik evi.</p>
         <div class="hero__actions reveal">
           <a href="#randevu" class="btn btn--gold magnetic">Özel Randevu Oluştur</a>
-          <a href="#hizmetler" class="btn btn--line">Hizmetleri Keşfet</a>
+          <a href="#yolculuk" class="btn btn--line">Yolculuğa Başla</a>
         </div>
       </div>
       <div class="hero__meta reveal">
@@ -71,7 +71,7 @@
         <div><strong data-count="48">0</strong><span>Özel ritüel</span></div>
         <div><strong data-count="9800">0</strong><span>Mutlu misafir</span></div>
       </div>
-      <a href="#hizmetler" class="hero__scroll" aria-label="Aşağı kaydır"><span></span></a>
+      <a href="#yolculuk" class="hero__scroll" aria-label="Aşağı kaydır"><span></span></a>
     </section>
 
     <!-- MARQUEE -->
@@ -81,6 +81,66 @@
         <span>HydraLuxe Facial</span><i>✦</i><span>Gold Infusion</span><i>✦</i><span>Lazer Epilasyon</span><i>✦</i><span>Signature Massage</span><i>✦</i><span>Kirpik & Kaş Tasarımı</span><i>✦</i><span>Medikal Estetik</span><i>✦</i>
       </div>
     </div>
+
+    <!-- SCROLL JOURNEY -->
+    <section class="journey" id="yolculuk" aria-label="Lumière yolculuğu: hizmetlerimiz">
+      <div class="journey__sticky">
+        <canvas id="journey-canvas" aria-hidden="true"></canvas>
+        <div class="journey__shade" aria-hidden="true"></div>
+
+        <nav class="journey__index" aria-label="Yolculuk bölümleri">
+          <span class="journey__bar" aria-hidden="true"><i></i></span>
+          <ol>
+            <li><button type="button"><span>I</span>Cilt</button></li>
+            <li><button type="button"><span>II</span>Ritüel</button></li>
+            <li><button type="button"><span>III</span>Spa</button></li>
+            <li><button type="button"><span>IV</span>Lumière</button></li>
+          </ol>
+        </nav>
+
+        <article class="chapter" data-from="-0.08" data-to="0.27">
+          <h2 class="chapter__title">Işıltı</h2>
+          <div class="chapter__detail">
+            <p class="eyebrow">Bölüm I · Cilt Bakımı</p>
+            <h3>Serum terapisi, 24 ayar altınla</h3>
+            <p>Peptit ve hyalüronik asit kokteyli, cildinizin nem haritasına göre damla damla hazırlanır.</p>
+            <p class="chapter__meta">60 dk · ₺4.200'den</p>
+          </div>
+        </article>
+
+        <article class="chapter chapter--right" data-from="0.31" data-to="0.53">
+          <h2 class="chapter__title">Ritüel</h2>
+          <div class="chapter__detail">
+            <p class="eyebrow">Bölüm II · Yüz Ritüelleri</p>
+            <h3>Yeşim ve altın taşlarla kontür</h3>
+            <p>Gua sha ile lenf drenajı, heykelsi yüz hatları ve tek seansta görünür lifting etkisi.</p>
+            <p class="chapter__meta">75 dk · ₺3.600'den</p>
+          </div>
+        </article>
+
+        <article class="chapter" data-from="0.56" data-to="0.79">
+          <h2 class="chapter__title">Sükûnet</h2>
+          <div class="chapter__detail">
+            <p class="eyebrow">Bölüm III · Spa & Masaj</p>
+            <h3>Traverten süitlerde derin dinlenme</h3>
+            <p>Sıcak taş, aromaterapi ve tam vücut yenilenme; yalnızca size ayrılmış, sessiz bir alanda.</p>
+            <p class="chapter__meta">90 dk · ₺5.400'den</p>
+          </div>
+        </article>
+
+        <article class="chapter chapter--center" data-from="0.84" data-to="1.12">
+          <h2 class="chapter__title">Lumière</h2>
+          <div class="chapter__detail">
+            <p class="eyebrow">Bölüm IV · Size özel</p>
+            <h3>Ritüeliniz burada başlıyor</h3>
+            <p>Cilt analizinizle birlikte size özel bir program tasarlayalım.</p>
+            <a href="#randevu" class="btn btn--gold">Randevu Oluştur</a>
+          </div>
+        </article>
+
+        <p class="journey__hint" aria-hidden="true">Kaydırın</p>
+      </div>
+    </section>
 
     <!-- SERVICES -->
     <section class="section services" id="hizmetler" aria-labelledby="services-title">
@@ -257,6 +317,10 @@
   <div class="cursor" aria-hidden="true"></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    window.ML_ASSETS = { hero: 'assets/hero.webp', serum: 'assets/serum.webp', guasha: 'assets/gua-sha.webp', spa: 'assets/spa.webp' };
+  </script>
   <script src="main.js"></script>
+  <script src="journey.js"></script>
 </body>
 </html>
