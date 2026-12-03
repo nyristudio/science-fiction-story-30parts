@@ -7,6 +7,17 @@
   window.addEventListener('load', () => setTimeout(finishLoad, 500));
   setTimeout(finishLoad, 3500); // safety net
 
+  /* ---------------- Hero video (optional) ---------------- */
+  const heroVideo = document.querySelector('.hero__video');
+  if (heroVideo) {
+    if (reduceMotion) heroVideo.removeAttribute('autoplay');
+    heroVideo.addEventListener('loadeddata', () => {
+      document.querySelector('.hero').classList.add('has-video');
+      if (reduceMotion) heroVideo.pause();
+    });
+    heroVideo.querySelector('source').addEventListener('error', () => heroVideo.remove());
+  }
+
   /* ---------------- Nav ---------------- */
   const nav = document.querySelector('.nav');
   const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 40);

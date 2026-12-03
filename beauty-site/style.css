@@ -109,6 +109,9 @@ body.loaded .loader { opacity: 0; visibility: hidden; }
   will-change: transform;
 }
 @keyframes kenburns { from { transform: scale(1) translate3d(0,0,0); } to { transform: scale(1.08) translate3d(-1.5%, -1%, 0); } }
+.hero__video { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.6s var(--ease); filter: brightness(.75); }
+.hero.has-video .hero__video { opacity: 1; }
+.hero.has-video #hero-canvas { opacity: .55; }
 #hero-canvas { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; }
 .hero__veil { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(11,9,8,.92) 0%, rgba(11,9,8,.55) 45%, rgba(11,9,8,.1) 100%), linear-gradient(0deg, var(--bg) 0%, transparent 30%); }
 .hero__content { max-width: 720px; }
