@@ -4,7 +4,7 @@ import sys, os, re, json, glob, time, subprocess, numpy as np, cv2
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 from grade import *
-from motion import flow3, pack
+from motion import flow3, pack, pack_body, unpack, reach
 cv2.setNumThreads(1)
 HERE = os.path.dirname(os.path.abspath(__file__)); O = sys.argv[1]; PROXY = '--proxy' in sys.argv
 SITE = os.path.join(HERE, 'proxy') if PROXY else os.path.join(HERE, '..', 'film'); CACHE = os.path.join(HERE, 'cache4' + ('_proxy' if PROXY else ''))
@@ -29,8 +29,10 @@ def pair(job):
 
 
 def geometry(job):  # true motion for every neighbouring pair that has none yet
-    sc, vs, ids = job; miss = [f'{x:g}:{y:g}' for x, y, a, b in zip(vs, vs[1:], ids, ids[1:]) if not os.path.exists(f'{HERE}/geo/{sc}_{O}/{a}-{b}.npz')]
-    if miss: r = subprocess.run([sys.executable, 'geo.py', sc, O, ','.join(miss)], cwd=HERE, capture_output=True, text=True); return (r.stdout.strip().split('\n')[-1] + ('' if r.returncode == 0 else r.stderr[-400:]))
+    sc, vs, ids = job; out = []; miss = [(x, y) for x, y, a, b in zip(vs, vs[1:], ids, ids[1:]) if not os.path.exists(f'{HERE}/geo/{sc}_{O}/{a}-{b}.npz')]; wet = [q for q in miss if sc == 'drop' and q[1] <= 44]
+    for how, L in ((['geo_drop.py'], wet), (['geo.py', sc], [q for q in miss if q not in wet])):  # the liquid has its own layer
+        if L: r = subprocess.run([sys.executable, *how, O, ','.join(f'{x:g}:{y:g}' for x, y in L)], cwd=HERE, capture_output=True, text=True); out.append(r.stdout.strip().split('\n')[-1] + ('' if r.returncode == 0 else r.stderr[-400:]))
+    return '\n'.join(out)
 
 
 if __name__ == '__main__':
@@ -50,8 +52,12 @@ if __name__ == '__main__':
         for a, b in zip(ids, ids[1:]):
             d = np.load(f'{CACHE}/{O}-{sc}-{a}-{b}.m3.npz'); t, m, M = pack(d['T'], d['W']); tiles.append(t); mag.append(m); aff.append([float(x) for x in M.ravel()])
             if '-v' in sys.argv: print(f'  {sc} {a}>{b} rest {m:.0f}px one-sided {np.mean(np.abs(d["W"] - .5) > .25) * 100:.0f}% {d["n"]}')
+        body, bmag, baff, bbox = [-1] * len(tiles), [], [], []
+        for i, (a, b) in enumerate(zip(ids, ids[1:])):  # second layer: tiles of the liquid behind all others
+            g = f'{HERE}/geo/{sc}_{O}/{a}-{b}.npz'; G = np.load(g) if os.path.exists(g) else {}
+            if 'sd' in G: bbox.append(reach(unpack(tiles[i], mag[i], np.reshape(aff[i], (2, 3)))[0], G['Fb'], G['sd'], TD)); t, m, M = pack_body(G['Fb'], G['sd']); body[i] = len(tiles); tiles.append(t); bmag.append(m); baff.append([float(x) for x in M.ravel()])
         h, w = tiles[0].shape[:2]; cols = 12; rows = -(-len(tiles) // cols); A = np.full((rows * h, cols * w, 3), 128, np.uint8)
         for i, T in enumerate(tiles): r, c = divmod(i, cols); A[r * h:(r + 1) * h, c * w:(c + 1) * w] = T
         Image.fromarray(A).save(f'{SITE}/{O}/{sc}-flow.webp', lossless=True, quality=100, method=6); fl = os.path.getsize(f'{SITE}/{O}/{sc}-flow.webp'); size = sum(os.path.getsize(f'{SITE}/{O}/{sc}-{k}.webp') for k in ids); tot += fl + size
-        man['shots'].append(dict(name=sc, keys=vs, ids=ids, mag=mag, aff=aff, cols=cols, rows=rows)); print(f'ENC {O} {sc}: {len(ids)} frames {size/1e6:.2f} MB, motion {fl//1024} KB')
+        man['shots'].append(dict(name=sc, keys=vs, ids=ids, mag=mag, aff=aff, cols=cols, rows=rows, **(dict(body=body, bmag=bmag, baff=baff, bbox=bbox) if bmag else {}))); print(f'ENC {O} {sc}: {len(ids)} frames {size/1e6:.2f} MB, motion {fl//1024} KB')
     json.dump(man, open(f'{SITE}/{O}.json', 'w'), separators=(',', ':')); print(f'ENC {O} total {tot/1e6:.1f} MB, {new} new, {time.time()-t0:.0f}s')

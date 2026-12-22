@@ -90,7 +90,7 @@
 
   /* ---------------------------------------------------------------- geometry */
   let W = 0, H = 0, unit = 1, orient = '', man = null, crop = [1, 1], fine = 1;
-  const wanted = () => innerWidth / Math.max(1, stage.clientHeight) < .92 ? 'p' : 'l';
+  let noWide = false; const wanted = () => noWide ? 'p' : innerWidth / Math.max(1, stage.clientHeight) < .92 ? 'p' : 'l';
   function layout() {
     W = stage.clientWidth; H = unit = stage.clientHeight;
     const cs = getComputedStyle(stage), top = parseFloat(cs.getPropertyValue('--bar-t')) || 56, bot = parseFloat(cs.getPropertyValue('--bar-b')) || 64;
@@ -109,8 +109,10 @@
   async function pull(jobs, width) { await Promise.all(Array.from({ length: width }, async () => { while (jobs.length) try { await next(jobs).run(); } catch { /* a missing frame is bridged by its neighbours */ } })); }
   const blobOf = async u => { const r = await fetch(u); if (!r.ok) throw r.status; return r.blob(); };
   async function load(o) {
-    orient = o; const my = ++gen, res = await fetch(`${BASE}${o}.json`); if (!res.ok) { if (o === 'l') return load('p'); throw res.status; }
-    const m = await res.json(); if (my !== gen) return;
+    orient = o; retime(); const my = ++gen; let m;
+    try { const res = await fetch(`${BASE}${o}.json`); if (!res.ok) throw res.status; m = await res.json(); }
+    catch (e) { if (my !== gen) return; if (o === 'l') { noWide = true; return load('p'); } throw e; } // without the wide print the tall one is shown
+    if (my !== gen) return;
     freeAll(); frames = {}; man = m; loaded = 0; layout();
     const all = [];
     for (const s of m.shots) { const S = shots[s.name]; if (!S) continue; const L = s.ids.map((id, i) => ({ v: s.keys[i], i, url: `${BASE}${o}/${s.name}-${id}.webp`, blob: null, tex: null, busy: false, used: 0 })); frames[s.name] = { ...s, L, flow: null }; all.push(...L.map(f => ({ f, s: s.name }))); }
@@ -130,12 +132,21 @@
   const VS = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}';
   // motion maps: rg = rest of the motion around an affine part (X, Y), b = which frame shows this spot (0 first, .5 both, 1 second); centred half-way
   const FS = `precision highp float;varying vec2 v;
-uniform sampler2D A0,B0,F0,A1,B1,F1;uniform vec4 T0,T1;uniform vec3 P0,P1,X0,X1,Y0,Y1;uniform vec2 M0,M1,S0,S1,crop,sway,res,tile;uniform float zoom,mixv,time,fade,white,grain;
-struct S{vec3 a,b;float w,e;};
+uniform sampler2D A0,B0,F0,A1,B1,F1;uniform vec4 T0,T1;uniform vec3 P0,P1,X0,X1,Y0,Y1;uniform vec2 M0,M1,S0,S1,crop,sway,res,tile;uniform float zoom,mixv,time,fade,white,grain;uniform vec4 TB,BB;uniform vec3 XB,YB;uniform vec2 MB;
+struct S{vec3 a,b;float w,e;};float wet;
+// the liquid is a layer of its own (only looked at inside the box BB): rg = its motion, b = distance to its outline in px; o = time - .5
+vec3 bd(vec2 p){p=clamp(p,.6/tile,1.-.6/tile);vec3 c=(texture2D(F0,TB.xy+p*TB.zw).rgb*255.-128.)/127.;return vec3(c.rg*MB+vec2(dot(XB,vec3(1.,p)),dot(YB,vec3(1.,p))),c.b*64.);}
+vec3 liq(vec2 p,float o){vec3 f=bd(p);f=bd(p-o*f.xy);f=bd(p-o*f.xy);return bd(p-o*f.xy);}
+float off(vec2 p){vec2 q=step(0.,p)*step(p,vec2(1.));return 1.-q.x*q.y;}
+// hidden in both frames: take the picture right next to the liquid
+vec2 beside(vec2 p,float o,float d,float k){vec2 u=1./tile;vec2 g=vec2(liq(p+vec2(u.x,0.),o).z-liq(p-vec2(u.x,0.),o).z,liq(p+vec2(0.,u.y),o).z-liq(p-vec2(0.,u.y),o).z);return p-g/(length(g)+.001)*k*max(0.,d+8.)*u*.1;}
 vec3 fl(sampler2D F,vec4 T,vec2 m,vec3 X,vec3 Y,vec2 p){p=clamp(p,.6/tile,1.-.6/tile);vec3 c=texture2D(F,T.xy+p*T.zw).rgb;return vec3((c.rg*255.-128.)/127.*m+vec2(dot(X,vec3(1.,p)),dot(Y,vec3(1.,p))),clamp(c.b,.03,.97));}
-S see(sampler2D A,sampler2D B,vec3 f,float t,vec2 p){S s;s.a=texture2D(A,p-t*f.xy).rgb;s.b=texture2D(B,p+(1.-t)*f.xy).rgb;s.w=f.z;vec3 d=abs(s.a-s.b);s.e=max(d.r,max(d.g,d.b))*(1.-abs(2.*f.z-1.));return s;}
+S see(sampler2D A,sampler2D B,vec3 f,float t,vec2 p){S s;vec2 a=p-t*f.xy,b=p+(1.-t)*f.xy;s.w=f.z;
+ if(wet>.5){float u=liq(a,-.5).z,v=liq(b,.5).z,x=max(smoothstep(-5.,-3.,u),off(a)),y=max(smoothstep(-5.,-3.,v),off(b));s.w=clamp((s.w+(1.-s.w)*x*(1.-y))*(1.-y*(1.-x)),.004,.996);
+  if(x*y>.01){a=beside(a,-.5,u,x*y);b=beside(b,.5,v,x*y);}}
+ s.a=texture2D(A,a).rgb;s.b=texture2D(B,b).rgb;vec3 d=abs(s.a-s.b);s.e=max(d.r,max(d.g,d.b))*(1.-abs(2.*f.z-1.));return s;}
 vec3 one(S s,float t){return mix(s.a,s.b,t*s.w/((1.-t)*(1.-s.w)+t*s.w));}
-vec3 lay(sampler2D A,sampler2D B,sampler2D F,vec4 T,vec2 m,vec3 X,vec3 Y,vec3 P,vec2 p){float t=P.x;
+vec3 back(sampler2D A,sampler2D B,sampler2D F,vec4 T,vec2 m,vec3 X,vec3 Y,vec3 P,vec2 p){float t=P.x;
  if(P.y<.5)return mix(texture2D(A,p).rgb,texture2D(B,p).rgb,smoothstep(.40,.60,t));
  float o=t-.5;vec2 q=p-o*fl(F,T,m,X,Y,p).xy;q=p-o*fl(F,T,m,X,Y,q).xy;S s=see(A,B,fl(F,T,m,X,Y,q),t,p);
  if(s.e<.03)return one(s,t);
@@ -144,9 +155,11 @@ vec3 lay(sampler2D A,sampler2D B,sampler2D F,vec4 T,vec2 m,vec3 X,vec3 Y,vec3 P,
  s=see(A,B,fl(F,T,m,X,Y,q+vec2(u.x,0.)),t,p);k=g*exp(-45.*s.e-.9);c+=one(s,t)*k;z+=k;s=see(A,B,fl(F,T,m,X,Y,q-vec2(u.x,0.)),t,p);k=g*exp(-45.*s.e-.9);c+=one(s,t)*k;z+=k;
  s=see(A,B,fl(F,T,m,X,Y,q+vec2(0.,u.y)),t,p);k=g*exp(-45.*s.e-.9);c+=one(s,t)*k;z+=k;s=see(A,B,fl(F,T,m,X,Y,q-vec2(0.,u.y)),t,p);k=g*exp(-45.*s.e-.9);c+=one(s,t)*k;z+=k;
  return c/z;}
+vec3 lay(sampler2D A,sampler2D B,sampler2D F,vec4 T,vec2 m,vec3 X,vec3 Y,vec3 P,vec2 p){vec3 c=back(A,B,F,T,m,X,Y,P,p);if(wet<.5)return c;float t=P.x;
+ vec3 f=liq(p,t-.5);float k=smoothstep(-3.,-1.,f.z);return k>0.?mix(c,mix(texture2D(A,p-t*f.xy).rgb,texture2D(B,p+(1.-t)*f.xy).rgb,t),k):c;}
 float h(vec2 p){p=fract(p*vec2(443.897,441.423));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
-void main(){vec2 q=(v-.5)/zoom;vec2 p=q*crop+.5+sway;vec3 c=lay(A0,B0,F0,T0,M0,X0,Y0,P0,p+S0);
- if(mixv>0.){vec3 d=lay(A1,B1,F1,T1,M1,X1,Y1,P1,p+S1);float l=dot(c,vec3(.3,.59,.11)),k=smoothstep(0.,1.,clamp(mixv*1.9-.45+(l-.5)*.7,0.,1.));float burn=k*(1.-k)*4.;c=mix(c,d,k)+vec3(1.,.55,.22)*burn*.20;}
+void main(){vec2 q=(v-.5)/zoom;vec2 p=q*crop+.5+sway;vec4 n=step(BB,vec4(p+S0,p+S0));wet=n.x*n.y*(1.-n.z)*(1.-n.w);vec3 c=lay(A0,B0,F0,T0,M0,X0,Y0,P0,p+S0);
+ if(mixv>0.){wet=0.;vec3 d=lay(A1,B1,F1,T1,M1,X1,Y1,P1,p+S1);float l=dot(c,vec3(.3,.59,.11)),k=smoothstep(0.,1.,clamp(mixv*1.9-.45+(l-.5)*.7,0.,1.));float burn=k*(1.-k)*4.;c=mix(c,d,k)+vec3(1.,.55,.22)*burn*.20;}
  float r=dot(q*vec2(1.,.9),q*vec2(1.,.9));c*=1.-smoothstep(.12,.62,r)*.42;
  float g=h(v*res*.5+fract(time*7.13)*91.7)-.5,l=dot(c,vec3(.3,.59,.11));c+=g*grain*(.35+l*(1.-l)*2.6);
  c*=fade;c=mix(c*(1.+white*2.2),vec3(.984,.965,.933),smoothstep(.25,1.,white));gl_FragColor=vec4(c,1.);}`;
@@ -190,6 +203,7 @@ void main(){vec2 q=(v-.5)/zoom;vec2 p=q*crop+.5+sway;vec3 c=lay(A0,B0,F0,T0,M0,X
     const base = k * 3, set = (u, t, name) => { gl.activeTexture(gl.TEXTURE0 + base + u); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(U[name + k], base + u); };
     set(0, r ? r.a.tex : blank, 'A'); set(1, r ? r.b.tex : blank, 'B'); set(2, r && r.flow || blank, 'F'); if (!r) return;
     const c = r.n % r.F.cols, w = Math.floor(r.n / r.F.cols); gl.uniform4f(U['T' + k], c / r.F.cols, w / r.F.rows, 1 / r.F.cols, 1 / r.F.rows); gl.uniform2f(U['M' + k], r.mag / man.w, r.mag / man.h); const a = r.F.aff?.[r.n] || [0, 0, 0, 0, 0, 0]; gl.uniform3f(U['X' + k], a[0] / man.w, a[1] / man.w, a[2] / man.w); gl.uniform3f(U['Y' + k], a[3] / man.h, a[4] / man.h, a[5] / man.h); gl.uniform3f(U['P' + k], r.t, r.flow ? 1 : 0, 0);
+    if (!k) { const B = r.flow ? r.F.body?.[r.n] ?? -1 : -1, j = B - (r.F.L.length - 1); gl.uniform4f(U.BB, ...(B < 0 ? [0, 0, 0, 0] : r.F.bbox[j])); if (B >= 0) { const e = r.F.baff[j], g = r.F.bmag[j]; gl.uniform4f(U.TB, B % r.F.cols / r.F.cols, Math.floor(B / r.F.cols) / r.F.rows, 1 / r.F.cols, 1 / r.F.rows); gl.uniform2f(U.MB, g / man.w, g / man.h); gl.uniform3f(U.XB, e[0] / man.w, e[1] / man.w, e[2] / man.w); gl.uniform3f(U.YB, e[3] / man.h, e[4] / man.h, e[5] / man.h); } }
     const s = framing(r.F.name, r.v); gl.uniform2f(U['S' + k], s * Math.max(0, (1 - crop[0]) / 2 - .008), s * Math.max(0, (1 - crop[1]) / 2 - .008));
   }
 
@@ -197,7 +211,9 @@ void main(){vec2 q=(v-.5)/zoom;vec2 p=q*crop+.5+sway;vec3 c=lay(A0,B0,F0,T0,M0,X
   let head = 0, vel = 0, drift = 0, still = 0, last = 0, playing = false, playSec = 0, sx = 0, sy = 0, tx = 0, ty = 0, open = 0, seen = true;
   const target = () => clamp(-section.getBoundingClientRect().top / unit, 0, END + HOLD);
   const jump = p => scrollTo({ top: section.offsetTop + (section.classList.contains('film--still') ? 0 : p) * unit + 1, behavior: 'instant' });
-  const cues = $$('[data-in]', stage).map(el => ({ el, big: el.classList.contains('big'), a: el.dataset.in === 'start' ? -1 : posOf(el.dataset.in), b: el.dataset.out === 'end' ? 99 : posOf(el.dataset.out), on: null }));
+  const cues = $$('[data-in]', stage).map(el => ({ el, big: el.classList.contains('big'), a: 99, b: 99, on: null }));
+  // data-in / data-out, or data-in-l / data-out-l where the wide picture leaves room at another moment
+  function retime() { const at = v => v === 'start' ? -1 : v === 'end' ? 99 : posOf(v), wide = orient === 'l'; for (const c of cues) { const d = c.el.dataset; c.a = at(wide && d.inL || d.in); c.b = at(wide && d.outL || d.out); } }
   const marks = $$('[data-go]', stage).map(el => ({ el, p: posOf(el.dataset.go), to: posOf(el.dataset.to || el.dataset.go) })), fill = $('.reel__fill'), code = $('.reel__code'), seek = $('#film-seek'), playBtns = $$('[data-play]');
   const WHITE = [posOf('hall:55'), END], sounds = [['whoosh', INTRO * .42], ['drop', posOf('drop:17')], ['silk', posOf('ritual:9')], ['whoosh', shots.hall.start], ['light', posOf('hall:46')]];
   let seeking = false, chapter = '', spoken = '', rew = 0, held = false;

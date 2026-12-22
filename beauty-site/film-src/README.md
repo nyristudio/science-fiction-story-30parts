@@ -20,7 +20,9 @@ python silk_sim.py 150   # ipek örtünün hareketi
 
 ```bash
 python shoot.py drop p 0-80:2 1 26
-python shoot.py drop p 9-44 1 26          # hızlı anlar daha sık karelenir
+python shoot.py drop p 7-56 1 26          # hızlı anlar daha sık karelenir
+# kopma, suya değme ve sıçrama için yarım ve çeyrek kareler
+python shoot.py drop p 9.25,9.5,9.75,10.25,10.5,11.5,12.5,13.5,14.5,15.5,15.75,16.25,16.5,16.75,17.25,17.5,17.75,18.5,19.5,20.5,21.5,22.5,23.5,39.5,76.5,77.5,78.5,79.5 1 26
 python shoot.py ritual p 0-34 1 24        # örtü çekilirken her kare
 python shoot.py ritual p 9.5,10.5,11.5 1 24   # çok hızlı anlara yarım kareler (22.5'e kadar)
 python shoot.py ritual p 34-48:2 1 24
@@ -33,5 +35,7 @@ python score.py                            # müzik ve efektler -> ../film/audio
 ```
 
 Ara kareler tahmin edilmez: `geo.py` her kare çifti için sahneye ışın gönderir, çarptığı noktanın iki karede nerede durduğunu ve görünüp görünmediğini hesaplar. Sayfadaki oynatıcı bu haritayla iki kareyi birleştirir.
+
+Damla sahnesinde sıvı ayrı bir katmandır (`liquid.py`, `geo_drop.py`): damla, sıçrama ve kopan damlacık kendi dış çizgileri boyunca izlenir, arkalarındaki görüntü kendi hareketini korur.
 
 Renk ayarı `encode.py` içindeki `LOOK`, kamera yolları sahne dosyalarındaki `KEYS` / `pose` bölümündedir.

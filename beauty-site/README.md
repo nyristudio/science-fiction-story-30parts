@@ -21,7 +21,8 @@ Film kareleri `file://` üzerinden yüklenmez. Klasörde `python3 -m http.server
 ## Film nasıl çalışır
 - Kareler gerçek ışık hesabıyla (Blender Cycles) üretildi. Oynatıcı komşu iki kareyi hareket haritasına göre birleştirir; bu yüzden görüntü her kaydırma hızında akıcıdır.
 - Kurgu `film.js` başındaki `EDIT` listesidir: sahne, ilk kare, son kare, kaç ekran boyu kaydırma, oynatılınca kaç saniye.
-- Filmin üzerindeki yazılar `index.html` içinde `data-in` / `data-out` ile kare numarasına bağlıdır (`drop:19`, `hall:46` gibi).
+- Filmin üzerindeki yazılar `index.html` içinde `data-in` / `data-out` ile kare numarasına bağlıdır (`drop:19`, `hall:46` gibi). Geniş ekranda başka bir an gerekiyorsa `data-in-l` / `data-out-l` yazılır.
+- Ekran dikse `film/p`, genişse `film/l` yüklenir. `film/l` bulunamazsa dik film gösterilir.
 - Ses kapalı başlar; "Filmi sesli oynat" ya da hoparlör düğmesiyle açılır.
 - Cihazda "hareketi azalt" açıksa kamera yolculuğu yerine sade geçiş yapılır. WebGL yoksa kareler doğrudan çizilir; kareler yüklenemezse sabit görsel gösterilir.
 

@@ -51,7 +51,7 @@ if __name__ == '__main__':
     sc, o, spec = sys.argv[1:4]
     if spec == '--chain': q = [float(x) for x in sys.argv[4].split(',')]; pairs = list(zip(q, q[1:]))
     else: pairs = [tuple(float(x) for x in p.split(':')) for p in spec.split(',')]
-    d = f'{HERE}/geo/{sc}_{o}'; os.makedirs(d, exist_ok=True); pairs = [p for p in pairs if '--force' in sys.argv or not os.path.exists(f'{d}/{fid(p[0])}-{fid(p[1])}.npz')]
+    d = f"{HERE}/{sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else 'geo'}/{sc}_{o}"; os.makedirs(d, exist_ok=True); pairs = [p for p in pairs if '--force' in sys.argv or not os.path.exists(f'{d}/{fid(p[0])}-{fid(p[1])}.npz')]
     if not pairs: print('GEO nothing to do'); sys.exit()
     S = importlib.import_module('scene_' + sc); t0 = time.time(); S.build(o); W, H = SIZE[o]; s = bpy.context.scene; s.render.resolution_x, s.render.resolution_y = W, H
     HIDE = ('HAZE', 'BEAM', 'CUTTER', 'FLAME', 'FALL'); MIR = ('WATER', 'POOL', 'FLOOR'); silk = S.W.get('silk'); gw, gh = W // TD, H // TD; seen = {}

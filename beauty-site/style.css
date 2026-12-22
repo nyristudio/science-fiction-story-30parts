@@ -312,6 +312,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.04; tex
   .cue--open h1 { font-size: clamp(34px, min(6vw, 9.4vh), 104px); margin-bottom: clamp(8px, 2.6vh, 30px); }
   .cue--open h1 span { display: inline; }
   .card h3 { font-size: clamp(36px, 4.2vw, 66px); margin-bottom: 14px; }
+  .card--ritual h3 { max-width: 9em; text-wrap: balance; }
   .card p { font-size: 17px; }
   .card .card__foot { justify-content: flex-start; gap: 30px; }
   .sub { font-size: clamp(25px, 2.5vw, 40px); }
