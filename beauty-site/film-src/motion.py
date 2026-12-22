@@ -141,12 +141,15 @@ def unpack(tile, m, M):
     gh, gw = tile.shape[:2]; v, u = np.mgrid[:gh, :gw]; u, v = (u + .5) / gw, (v + .5) / gh; return ((tile[..., :2].astype(np.float32) - 128) / 127 * m + (np.stack([np.ones_like(u), u, v], -1) @ M.T)).astype(np.float32), tile[..., 2].astype(np.float32) / 255
 
 
+SOFT = 45.
 def between3(a, b, T, W, t, parts=False, near=True):  # same maths as the page's shader
     h, w = a.shape[:2]; yy, xx = np.mgrid[:h, :w].astype(np.float32); S = cv2.resize(np.dstack([T, W]).astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR); f = S; o = t - .5; cell = w / T.shape[1]; at = lambda i, x, y: cv2.remap(i, x.astype(np.float32), y.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     for _ in range(2): mx, my = xx - o * f[..., 0], yy - o * f[..., 1]; f = at(S, mx, my)
     def look(f): c = np.clip(f[..., 2], .03, .97); A, B = at(a, xx - t * f[..., 0], yy - t * f[..., 1]).astype(np.float32), at(b, xx + (1 - t) * f[..., 0], yy + (1 - t) * f[..., 1]).astype(np.float32); return A, B, c, np.abs(A - B).max(-1) / 255 * (1 - np.abs(2 * c - 1))
     A, B, c, e = look(f)
-    if near:  # where the halves disagree, a neighbouring cell may know better
+    if near:  # where the halves disagree, the neighbouring cells are asked too; the better a candidate fits, the more it counts
+        mix = lambda A, B, c: (lambda k: A * (1 - k) + B * k)((t * c / ((1 - t) * (1 - c) + t * c))[..., None]); q = np.exp(-e * SOFT)[..., None]; I = mix(A, B, c) * q; Z = q.copy()
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            g = at(S, mx + dx * cell, my + dy * cell); A2, B2, c2, e2 = look(g); m = (e > .06) & (e2 + .02 < e); A[m], B[m], c[m], e[m] = A2[m], B2[m], c2[m], e2[m] + .02
+            g = at(S, mx + dx * cell, my + dy * cell); A2, B2, c2, e2 = look(g); q = (np.exp(-(e2 + .02) * SOFT) * np.clip((e - .03) / .05, 0, 1))[..., None]; I += mix(A2, B2, c2) * q; Z += q
+        I = np.clip(I / Z, 0, 255).astype(np.uint8); return (I, A, B, c) if parts else I
     k = (t * c / ((1 - t) * (1 - c) + t * c))[..., None]; I = np.clip(A * (1. - k) + B * k, 0, 255).astype(np.uint8); return (I, A, B, c) if parts else I

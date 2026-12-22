@@ -6,7 +6,7 @@ Sahneler Blender'ın Python modülüyle kurulur, ışık hesabı Cycles ile yap�
 python3.13 -m venv venv && . venv/bin/activate
 pip install bpy==5.3.1 numpy scipy opencv-python-headless pillow OpenEXR
 python bake_trav.py      # traverten dokusu
-python silk_sim.py       # ipek örtünün hareketi
+python silk_sim.py 150   # ipek örtünün hareketi
 ```
 
 ## Kareleri üretmek
@@ -21,6 +21,9 @@ python silk_sim.py       # ipek örtünün hareketi
 ```bash
 python shoot.py drop p 0-80:2 1 26
 python shoot.py drop p 9-44 1 26          # hızlı anlar daha sık karelenir
+python shoot.py ritual p 0-34 1 24        # örtü çekilirken her kare
+python shoot.py ritual p 9.5,10.5,11.5 1 24   # çok hızlı anlara yarım kareler (22.5'e kadar)
+python shoot.py ritual p 34-48:2 1 24
 python shoot.py hall p 0-64:4 1 20        # yavaş kamera: seyrek kare yeter
 python encode.py p -v                      # renk, WebP, hareket haritaları -> ../film
 python mids.py p drop out/ara.png          # en zayıf ara kareleri gösterir

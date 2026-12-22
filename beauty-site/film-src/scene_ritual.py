@@ -1,9 +1,9 @@
 from ritual import *
 from scipy.interpolate import PchipInterpolator
 N = 50; W = {}
-RENDER = dict(bounces=(8, 3, 5, 8, 0))
-F0, F1 = 8, 34                       # silk is drawn away between these film frames
-SIM0, SIM1 = 62, 132                 # matching simulation frames
+RENDER = dict(bounces=(8, 3, 5, 8, 0)); CALM = int(os.environ.get('CALM', 14))
+F0, F1 = 0, 34                       # silk is drawn away between these film frames
+SIM0, SIM1 = 83, 132                 # matching simulation frames (the cloth is already under tension when we cut in)
 def mat_silk():
     m, g = material('silk'); uv = g.n('TexCoord', 'UV'); w = g.n('Mapping', 0, None, Vector=uv, Scale=(900, 900, 1))
     wv = g.n('TexWave', 1, dict(wave_type='BANDS', bands_direction='DIAGONAL'), Vector=w, Scale=.32, Distortion=.4, Detail=1.)
@@ -22,21 +22,34 @@ def drops(target, n, seed, mat, box, rmin=.006, rmax=.02):
         if not ok or ob.name not in target or nrm.z < (.3 if ob.name == 'GUA' else .55): continue
         r = rmin + (rmax - rmin) * rng.random() ** 2.6; o = sphere('BEAD', r, (0, 0, 0), mat, 28, 14); o.matrix_world = Matrix.Translation(loc - nrm * r * .28) @ nrm.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Diagonal((1, 1, .62, 1)); W['beads'].append(o); k += 1
 def arm_points():
-    pts = [LEN * 0 + 0]; out = []; L = LEN; half = .205; zc = L; base = -.255
-    for sx in (-1, 1):
-        a = np.array([(0, 0, zc + base), (sx * half * .35, 0, zc + base * .80), (sx * (half + .012), 0, zc + base * .52), (sx * (half + .052), 0, zc + base * .20), (sx * (half + .045), 0, zc), (sx * (half + .045), 0, zc)], float)
-        t = np.linspace(0, len(a) - 1, 60); out.append(np.stack([PchipInterpolator(np.arange(len(a)), a[:, i])(t) for i in range(3)], 1))
+    """centre lines of the gold wires that hold the two heads (denser than the cloth)"""
+    out = []; L = LEN
+    for zc, half, base in ((L, .205, -.255), (0., .115, .165)):
+        for sx in (-1, 1):
+            a = np.array([(0, 0, zc + base), (sx * half * .35, 0, zc + base * .80), (sx * (half + .012), 0, zc + base * .52), (sx * (half + .052), 0, zc + base * .20), (sx * (half + .045), 0, zc), (sx * (half + .045), 0, zc)], float)
+            t = np.linspace(0, len(a) - 1, 60); out.append(np.stack([PchipInterpolator(np.arange(len(a)), a[:, i])(t) for i in range(3)], 1))
     M = np.array(roller_matrix()); q = np.vstack(out); return q @ M[:3, :3].T + M[:3, 3]
 def clear_arms(co, nx):
-    """the wire frame of the big head is thinner than the cloth resolution: lift the silk over it"""
+    """the wires are thinner than the cloth resolution: calm the silk around them, then lift it over them"""
     from scipy.spatial import cKDTree
-    ny = len(co) // nx; G_ = co.reshape(ny, nx, 3); du = np.gradient(G_, axis=1); dv = np.gradient(G_, axis=0); n = np.cross(du, dv).reshape(-1, 3); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9
-    c0 = np.array([.12, .34, .62]); n *= np.sign(((co - c0) * n).sum(1, keepdims=True) + 1e-9); T = W.setdefault('arm', arm_points()); tree = W.setdefault('tree', cKDTree(T)); out = co.copy()
-    for it in range(3):
-        d, i = tree.query(out, distance_upper_bound=.16); k = np.where(np.isfinite(d))[0]
-        if not len(k): break
-        r = out[k] - T[i[k]]; sgn = (r * n[k]).sum(1); dt = np.linalg.norm(r - sgn[:, None] * n[k], axis=1); w = 1 - np.clip((dt - .035) / .10, 0, 1); w = w * w * (3 - 2 * w); out[k] += n[k] * (np.maximum(0, .036 - sgn) * w)[:, None]
-    return out
+    ny = len(co) // nx; T = W.setdefault('arm', arm_points()); tree = W.setdefault('tree', cKDTree(T)); c0 = np.array([.12, .34, .62])
+    if 'rim_w' not in W:
+        a, b = np.mgrid[:ny, :nx]; e = np.minimum(np.minimum(a, ny - 1 - a), np.minimum(b, nx - 1 - b)); W['rim_w'] = np.clip(e / 4., 0, 1)[..., None]
+    def normals(q):
+        g = q.reshape(ny, nx, 3); n = np.cross(np.gradient(g, axis=1), np.gradient(g, axis=0)).reshape(-1, 3); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9; return n * np.sign(((q - c0) * n).sum(1, keepdims=True) + 1e-9)
+    def lift(q, gap, it):
+        n = normals(q); q = q.copy()
+        for _ in range(it):
+            d, i = tree.query(q, distance_upper_bound=.18); k = np.where(np.isfinite(d))[0]
+            if not len(k): break
+            v = q[k] - T[i[k]]; sgn = (v * n[k]).sum(1); dt = np.linalg.norm(v - sgn[:, None] * n[k], axis=1); w = 1 - np.clip((dt - .035) / .11, 0, 1); w = w * w * (3 - 2 * w); q[k] += n[k] * (np.maximum(0, gap - sgn) * w)[:, None]
+        return q
+    q = lift(co, .034, 2); d, _ = tree.query(q, distance_upper_bound=.60); w = 1 - np.clip((np.where(np.isfinite(d), d, 9) - .05) / .46, 0, 1); w = (w * w * (3 - 2 * w)).reshape(ny, nx, 1) * W['rim_w']
+    if w.max() <= 0: return q
+    g = q.reshape(ny, nx, 3).copy()
+    for _ in range(CALM):
+        m = np.pad(g, ((1, 1), (1, 1), (0, 0)), 'edge'); m = (m[:-2, 1:-1] + m[2:, 1:-1] + m[1:-1, :-2] + m[1:-1, 2:]) / 4; g += (m - g) * w * .8
+    return lift(g.reshape(-1, 3), .036, 3)
 def build(orient):
     reset(); world((.006, .0050, .0046), 1.); gold = props.mat_gold('rgold', .13, (1., .70, .40)); W['beads'] = []
     fm, g = material('floor'); c = g.coord('Object'); v = g.vm('ADD', c, g.vm('MULTIPLY', g.noise(c, .9, 5, .6, out=1), (1.2, 1.2, 1.2))); a = g.noise(v, 1.1, 9, .62); d = g.m('ABSOLUTE', g.m('SUBTRACT', a, .5)); vn = g.m('POWER', g.maprange(d, 0., .013, 1., 0.), 2.)
@@ -61,13 +74,13 @@ def build(orient):
     W['key'] = area('KEY', (-2.6, 1.6, 2.9), (.1, .1, .4), 1.0, 160, (1., .78, .54), shape='DISK'); W['rim'] = area('RIM', (2.5, 2.4, 1.9), (0, .3, .5), .7, 120, (1., .64, .38), 1.8)
     area('TOP', (.2, .4, 3.8), (0, 0, .3), 1.6, 36, (1., .88, .76), shape='DISK'); area('FRONT', (1.0, -3.4, 2.0), (0, 0, .4), 1.6, 9, (.92, .90, 1.))
 KEYS = {
- 'l': [(0,  (-.90, -.98, 1.22), (-.14, .14, .74), 60, .70, (-.14, .0, .74)),
-       (10, (-.50, -2.30, 1.46), (-.10, .10, .56), 55, .85, (.0, -.02, .72)),
+ 'l': [(0,  (.62, -1.62, .66), (-.16, -.28, .50), 50, .85, (.05, -.58, .42)),
+       (10, (.44, -2.70, 1.10), (-.22, -.04, .52), 50, .90, (.05, -.30, .55)),
        (22, (.10, -3.60, 1.42), (-.40, .10, .52), 50, .95, (.05, -.05, .60)),
        (34, (.42, -4.45, 1.30), (-.58, .10, .60), 48, 1.0, (.10, -.02, .60)),
        (49, (.02, -4.00, 1.14), (-.50, .12, .63), 48, 1.0, (.16, .12, .80))],
- 'p': [(0,  (-.86, -1.02, 1.24), (-.06, .16, .72), 62, .70, (-.14, .0, .74)),
-       (10, (-.50, -2.45, 1.58), (.02, .10, .52), 55, .85, (.0, -.02, .72)),
+ 'p': [(0,  (.55, -1.55, .72), (-.10, -.30, .44), 55, .80, (.05, -.60, .40)),
+       (10, (.42, -2.75, 1.22), (.02, -.02, .46), 53, .88, (.05, -.30, .52)),
        (22, (.22, -4.05, 1.68), (.08, .10, .38), 52, .95, (.05, -.05, .60)),
        (34, (.52, -4.40, 1.48), (.10, .10, .40), 52, 1.0, (.10, -.02, .60)),
        (49, (.22, -3.85, 1.28), (.12, .12, .50), 52, 1.0, (.16, .12, .80))]}

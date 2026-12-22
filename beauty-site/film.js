@@ -16,7 +16,7 @@
   const INTRO = 1.2; // screens of scroll from the seat to the inside of the picture
   const EDIT = [
     ['drop', 0, 3, INTRO, 6.5], ['drop', 3, 9, .75, 4.2], ['drop', 9, 17, .7, 1.7], ['drop', 17, 44, 1.7, 8.5], ['drop', 44, 68, 1.7, 9.5], ['drop', 68, 80, .8, 4],
-    ['ritual', 0, 8, .9, 4.5, .4], ['ritual', 8, 34, 1.6, 8], ['ritual', 34, 48, 1.4, 8],
+    ['ritual', 0, 10, 1, 5, .4], ['ritual', 10, 34, 1.5, 7.5], ['ritual', 34, 48, 1.4, 8],
     ['hall', 0, 40, 2.6, 13, .4], ['hall', 40, 64, 1.8, 9.5]
   ];
   const shots = {}; let END = 0, SECS = 0; const clock = [[0, 0]];
@@ -134,12 +134,16 @@ uniform sampler2D A0,B0,F0,A1,B1,F1;uniform vec4 T0,T1;uniform vec3 P0,P1,X0,X1,
 struct S{vec3 a,b;float w,e;};
 vec3 fl(sampler2D F,vec4 T,vec2 m,vec3 X,vec3 Y,vec2 p){p=clamp(p,.6/tile,1.-.6/tile);vec3 c=texture2D(F,T.xy+p*T.zw).rgb;return vec3((c.rg*255.-128.)/127.*m+vec2(dot(X,vec3(1.,p)),dot(Y,vec3(1.,p))),clamp(c.b,.03,.97));}
 S see(sampler2D A,sampler2D B,vec3 f,float t,vec2 p){S s;s.a=texture2D(A,p-t*f.xy).rgb;s.b=texture2D(B,p+(1.-t)*f.xy).rgb;s.w=f.z;vec3 d=abs(s.a-s.b);s.e=max(d.r,max(d.g,d.b))*(1.-abs(2.*f.z-1.));return s;}
+vec3 one(S s,float t){return mix(s.a,s.b,t*s.w/((1.-t)*(1.-s.w)+t*s.w));}
 vec3 lay(sampler2D A,sampler2D B,sampler2D F,vec4 T,vec2 m,vec3 X,vec3 Y,vec3 P,vec2 p){float t=P.x;
  if(P.y<.5)return mix(texture2D(A,p).rgb,texture2D(B,p).rgb,smoothstep(.40,.60,t));
  float o=t-.5;vec2 q=p-o*fl(F,T,m,X,Y,p).xy;q=p-o*fl(F,T,m,X,Y,q).xy;S s=see(A,B,fl(F,T,m,X,Y,q),t,p);
- if(s.e>.06){vec2 c=1./tile;S n=see(A,B,fl(F,T,m,X,Y,q+vec2(c.x,0.)),t,p);n.e+=.02;if(n.e<s.e)s=n;n=see(A,B,fl(F,T,m,X,Y,q-vec2(c.x,0.)),t,p);n.e+=.02;if(n.e<s.e)s=n;
-  n=see(A,B,fl(F,T,m,X,Y,q+vec2(0.,c.y)),t,p);n.e+=.02;if(n.e<s.e)s=n;n=see(A,B,fl(F,T,m,X,Y,q-vec2(0.,c.y)),t,p);n.e+=.02;if(n.e<s.e)s=n;}
- return mix(s.a,s.b,t*s.w/((1.-t)*(1.-s.w)+t*s.w));}
+ if(s.e<.03)return one(s,t);
+ // both halves disagree: ask the four neighbouring cells too, the better a candidate fits the more it counts
+ float g=clamp((s.e-.03)/.05,0.,1.),k=exp(-45.*s.e),z=k;vec3 c=one(s,t)*k;vec2 u=1./tile;
+ s=see(A,B,fl(F,T,m,X,Y,q+vec2(u.x,0.)),t,p);k=g*exp(-45.*s.e-.9);c+=one(s,t)*k;z+=k;s=see(A,B,fl(F,T,m,X,Y,q-vec2(u.x,0.)),t,p);k=g*exp(-45.*s.e-.9);c+=one(s,t)*k;z+=k;
+ s=see(A,B,fl(F,T,m,X,Y,q+vec2(0.,u.y)),t,p);k=g*exp(-45.*s.e-.9);c+=one(s,t)*k;z+=k;s=see(A,B,fl(F,T,m,X,Y,q-vec2(0.,u.y)),t,p);k=g*exp(-45.*s.e-.9);c+=one(s,t)*k;z+=k;
+ return c/z;}
 float h(vec2 p){p=fract(p*vec2(443.897,441.423));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
 void main(){vec2 q=(v-.5)/zoom;vec2 p=q*crop+.5+sway;vec3 c=lay(A0,B0,F0,T0,M0,X0,Y0,P0,p+S0);
  if(mixv>0.){vec3 d=lay(A1,B1,F1,T1,M1,X1,Y1,P1,p+S1);float l=dot(c,vec3(.3,.59,.11)),k=smoothstep(0.,1.,clamp(mixv*1.9-.45+(l-.5)*.7,0.,1.));float burn=k*(1.-k)*4.;c=mix(c,d,k)+vec3(1.,.55,.22)*burn*.20;}
@@ -192,10 +196,10 @@ void main(){vec2 q=(v-.5)/zoom;vec2 p=q*crop+.5+sway;vec3 c=lay(A0,B0,F0,T0,M0,X
   /* ---------------------------------------------------------------- transport */
   let head = 0, vel = 0, drift = 0, still = 0, last = 0, playing = false, playSec = 0, sx = 0, sy = 0, tx = 0, ty = 0, open = 0, seen = true;
   const target = () => clamp(-section.getBoundingClientRect().top / unit, 0, END + HOLD);
-  const jump = p => scrollTo({ top: section.offsetTop + p * unit + 1, behavior: 'instant' });
+  const jump = p => scrollTo({ top: section.offsetTop + (section.classList.contains('film--still') ? 0 : p) * unit + 1, behavior: 'instant' });
   const cues = $$('[data-in]', stage).map(el => ({ el, big: el.classList.contains('big'), a: el.dataset.in === 'start' ? -1 : posOf(el.dataset.in), b: el.dataset.out === 'end' ? 99 : posOf(el.dataset.out), on: null }));
   const marks = $$('[data-go]', stage).map(el => ({ el, p: posOf(el.dataset.go), to: posOf(el.dataset.to || el.dataset.go) })), fill = $('.reel__fill'), code = $('.reel__code'), seek = $('#film-seek'), playBtns = $$('[data-play]');
-  const WHITE = [posOf('hall:55'), END], sounds = [['whoosh', INTRO * .42], ['drop', posOf('drop:17')], ['silk', posOf('ritual:12')], ['whoosh', shots.hall.start], ['light', posOf('hall:46')]];
+  const WHITE = [posOf('hall:55'), END], sounds = [['whoosh', INTRO * .42], ['drop', posOf('drop:17')], ['silk', posOf('ritual:9')], ['whoosh', shots.hall.start], ['light', posOf('hall:46')]];
   let seeking = false, chapter = '', spoken = '', rew = 0, held = false;
   const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   marks.forEach((m, i) => { m.name = m.el.textContent; m.el.style.setProperty('--x', `${secsAt(m.p) / SECS * 100}%`); m.el.addEventListener('click', () => { stop(); jump(m.to); }); m.next = marks[i + 1]?.p ?? 99; });
@@ -219,7 +223,7 @@ void main(){vec2 q=(v-.5)/zoom;vec2 p=q*crop+.5+sway;vec3 c=lay(A0,B0,F0,T0,M0,X
   if (matchMedia('(hover: hover)').matches && !reduce) addEventListener('pointermove', e => { tx = (e.clientX / innerWidth - .5) * -.012; ty = (e.clientY / innerHeight - .5) * -.010; }, { passive: true });
 
   /* a phone that cannot keep up gets a slightly smaller picture; if that does not help (battery saver), the full one comes back */
-  let pace = [], trial = 0, settled = false;
+  let pace = [], trial = 0, settled = navigator.webdriver === true; // previews are taken without a graphics card: keep them sharp
   function watch(ms) {
     if (settled || !ready || ms > 250) return; pace.push(ms); if (pace.length < 70) return;
     const mid = pace.sort((a, b) => a - b)[35]; pace = [];
@@ -288,7 +292,7 @@ void main(){vec2 q=(v-.5)/zoom;vec2 p=q*crop+.5+sway;vec3 c=lay(A0,B0,F0,T0,M0,X
   /* ---------------------------------------------------------------- start */
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; level(); if (!seen) stop(); }).observe(section);
   let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { const keep = target(); const o = wanted(); if (o !== orient) load(o).catch(fail); else layout(); if (Math.abs(target() - keep) > .02) jump(keep); }, 120); }).observe(stage);
-  const fail = () => { stage.classList.add('is-open', 'is-ready', 'no-film'); leader?.remove(); clearInterval(lead); };
+  const fail = () => { section.classList.add('film--still'); stage.classList.add('is-open', 'is-ready', 'no-film'); leader?.remove(); clearInterval(lead); }; // no pictures: one still screen instead of a long scroll
   load(wanted()).catch(fail); layout(); head = target(); requestAnimationFrame(frame);
   const stills = (name, a, b) => (frames[name]?.L || []).filter(f => f.v >= a && f.v <= b).map(f => f.url);
   // jump to a film frame; resolves once that picture is on screen (or after a short wait)
