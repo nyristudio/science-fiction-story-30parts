@@ -1,0 +1,8 @@
+out/
+cache4/
+geo/
+proxy/
+__pycache__/
+silk*.npy
+fake*.npy
+tex/trav_*.png

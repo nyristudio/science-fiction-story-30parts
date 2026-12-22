@@ -2,325 +2,331 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Maison Lumière — Güzellik & Spa</title>
-  <meta name="description" content="Maison Lumière: lüks cilt bakımı, yüz ritüelleri, spa ve estetik uygulamalar. Online randevu.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Maison Lumière | Güzellik evi, Nişantaşı</title>
+  <meta name="claude:search" content="Bir güzellik merkezinin film gibi ilerleyen web sitesi. Sayfa kaydırıldıkça küçük bir sinema salonundan perdenin içine girilir, altın bir damla düşer, ipek örtü açılır ve traverten bir spa salonuna girilir; film sesli olarak da oynatılabilir. Ardından bakımlar, üyelikler, bilet biçiminde bir randevu formu ve jenerik gelir. Siyah, altın ve fildişi tonlarında.">
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <meta name="description" content="Maison Lumière: cilt bakımı, gua sha ve spa. İçinde gezilen kısa bir film, bakımlar, üyelikler ve randevu.">
+  <meta name="theme-color" content="#050403">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <noscript><style>.film{height:100svh!important}.leader,.reel,.room{display:none!important}.cue--open{opacity:1!important;visibility:visible!important}.gate{background:url(assets/hero.webp) center/cover}</style></noscript>
 </head>
 <body>
-  <a class="skip" href="#main">İçeriğe geç</a>
+<a class="skip" href="#bakimlar">Filmi geç, içeriğe git</a>
 
-  <div class="loader" aria-hidden="true">
-    <span class="loader__mark">ML</span>
-    <span class="loader__bar"><i></i></span>
-  </div>
+<header class="bar" id="bar">
+  <a class="bar__logo" href="#film">Maison Lumière</a>
+  <nav class="bar__links" aria-label="Ana menü">
+    <a href="#bakimlar">Bakımlar</a>
+    <a href="#ziyaret">Ziyaret</a>
+    <a href="#uyelik">Üyelik</a>
+    <a href="#iletisim">İletişim</a>
+  </nav>
+  <a class="btn btn--small" href="#randevu">Randevu al</a>
+  <button class="bar__menu" type="button" id="menu-open" aria-haspopup="dialog" aria-label="Menüyü aç"><i></i><i></i></button>
+</header>
 
-  <header class="nav" id="top">
-    <a href="#top" class="nav__logo" aria-label="Maison Lumière ana sayfa">
-      <span class="nav__mark">ML</span>
-      <span class="nav__name">Maison <em>Lumière</em></span>
-    </a>
-    <nav class="nav__links" aria-label="Ana menü">
-      <a href="#hizmetler">Hizmetler</a>
-      <a href="#deneyim">Deneyim</a>
-      <a href="#ritueller">Ritüeller</a>
-      <a href="#yorumlar">Yorumlar</a>
+<dialog class="menu" id="menu" aria-label="Menü">
+  <button class="menu__close" type="button" id="menu-close" aria-label="Menüyü kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <div class="menu__cols">
+    <nav aria-label="Filmin sahneleri">
+      <p>Sahneler</p>
+      <a href="#film" data-scene="drop:4">Işıltı</a>
+      <a href="#film" data-scene="ritual:6">Ritüel</a>
+      <a href="#film" data-scene="hall:6">Sükûnet</a>
+      <a href="#film" data-scene="hall:47">Lumière</a>
+    </nav>
+    <nav aria-label="Sayfa bölümleri">
+      <p>Program</p>
+      <a href="#bakimlar">Bakımlar</a>
+      <a href="#ziyaret">Ziyaret</a>
+      <a href="#uyelik">Üyelik</a>
+      <a href="#randevu">Randevu</a>
       <a href="#iletisim">İletişim</a>
     </nav>
-    <a href="#randevu" class="btn btn--ghost nav__cta">Randevu Al</a>
-    <button class="nav__toggle" aria-label="Menüyü aç" aria-expanded="false" aria-controls="mobile-menu">
-      <span></span><span></span>
-    </button>
-  </header>
-
-  <div class="mobile-menu" id="mobile-menu" hidden>
-    <a href="#hizmetler">Hizmetler</a>
-    <a href="#deneyim">Deneyim</a>
-    <a href="#ritueller">Ritüeller</a>
-    <a href="#yorumlar">Yorumlar</a>
-    <a href="#randevu" class="btn btn--gold">Randevu Al</a>
   </div>
+</dialog>
 
-  <main id="main">
-    <!-- HERO -->
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero__bg" style="--img:url('assets/hero.webp')"></div>
-      <!-- Higgsfield hero videosu: assets/hero.mp4 dosyası eklendiğinde otomatik oynar -->
-      <video class="hero__video" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
-        <source src="assets/hero.mp4" type="video/mp4">
-      </video>
-      <canvas id="hero-canvas" aria-hidden="true"></canvas>
-      <div class="hero__veil"></div>
-      <div class="hero__content">
-        <p class="eyebrow reveal">Nişantaşı · İstanbul · Est. 2026</p>
-        <h1 id="hero-title" class="hero__title">
-          <span class="line"><span>Işıltınız,</span></span>
-          <span class="line"><span><em>sanata</em> dönüşüyor.</span></span>
-        </h1>
-        <p class="hero__lead reveal">Kişiye özel cilt ritüelleri, ileri estetik teknolojiler ve sessiz bir lüksün buluştuğu özel güzellik evi.</p>
-        <div class="hero__actions reveal">
-          <a href="#randevu" class="btn btn--gold magnetic">Özel Randevu Oluştur</a>
-          <a href="#yolculuk" class="btn btn--line">Yolculuğa Başla</a>
+<main>
+  <!-- ==================================================== FİLM -->
+  <section class="film" id="film" data-tone="dark" aria-label="Maison Lumière filmi">
+    <div class="stage">
+      <div class="gate"><canvas id="screen" role="img" aria-label="Özel bir sinema salonundan perdenin içine girilir. Altın bir serum damlası suya düşer; ipek örtü açılınca gua sha taşları görünür; kamera traverten bir spa salonunda kubbeye yükselir."></canvas></div>
+
+      <!-- geri sayım: perdede, gerçek yükleme oranıyla -->
+      <div class="leader" aria-hidden="true">
+        <p>Maison Lumière sunar</p>
+        <div class="leader__dial"><span class="leader__n">3</span></div>
+      </div>
+
+      <!-- özel sinema salonu: katmanlar film.js içinde yerleşir, kaydırınca kamera perdeye ilerler -->
+      <div class="room" aria-hidden="true"></div>
+
+      <div class="cue cue--open" data-in="start" data-out="drop:1.5">
+        <div class="cue__in">
+          <h1>Işıltınız, <span>sanata dönüşüyor.</span></h1>
+          <div class="actions">
+            <button class="btn btn--gold" type="button" data-play="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Filmi sesli oynat</button>
+            <a class="btn btn--line" href="#randevu">Randevu al</a>
+          </div>
+          <p class="hint">Kaydırın, perdeden içeri girin.</p>
         </div>
       </div>
-      <div class="hero__meta reveal">
-        <div><strong data-count="12">0</strong><span>Yıllık uzmanlık</span></div>
-        <div><strong data-count="48">0</strong><span>Özel ritüel</span></div>
-        <div><strong data-count="9800">0</strong><span>Mutlu misafir</span></div>
-      </div>
-      <a href="#yolculuk" class="hero__scroll" aria-label="Aşağı kaydır"><span></span></a>
-    </section>
 
-    <!-- MARQUEE -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee__track">
-        <span>HydraLuxe Facial</span><i>✦</i><span>Gold Infusion</span><i>✦</i><span>Lazer Epilasyon</span><i>✦</i><span>Signature Massage</span><i>✦</i><span>Kirpik & Kaş Tasarımı</span><i>✦</i><span>Medikal Estetik</span><i>✦</i>
-        <span>HydraLuxe Facial</span><i>✦</i><span>Gold Infusion</span><i>✦</i><span>Lazer Epilasyon</span><i>✦</i><span>Signature Massage</span><i>✦</i><span>Kirpik & Kaş Tasarımı</span><i>✦</i><span>Medikal Estetik</span><i>✦</i>
+      <div class="texts">
+        <p class="cue sub" data-in="drop:9.4" data-out="drop:16.6">Her şey tek bir damlayla başlar.</p>
+        <h2 class="cue big big--drop" data-in="drop:19" data-out="drop:41">Işıltı</h2>
+        <article class="cue card" data-in="drop:54" data-out="drop:70">
+          <h3>Cilt Bakımı ve Serum Terapisi</h3>
+          <p>Serumunuz, cildinizin o günkü ihtiyacına göre damla damla hazırlanır.</p>
+          <p class="card__foot"><span>60 dakika, ₺4.200'den</span><a href="#randevu" data-service="serum">Yer ayırt</a></p>
+        </article>
+        <p class="cue sub" data-in="drop:72" data-out="ritual:0.6">Yaklaşın.</p>
+
+        <p class="cue sub" data-in="ritual:1.6" data-out="ritual:8">Gözlerinizi kapatın.</p>
+        <h2 class="cue big big--ritual" data-in="ritual:10" data-out="ritual:27">Ritüel</h2>
+        <article class="cue card" data-in="ritual:34" data-out="ritual:47">
+          <h3>Yüz Ritüelleri ve Gua Sha</h3>
+          <p>Serin taş ve altın rulo, yüz hatlarınızı ağır ağır izler.</p>
+          <p class="card__foot"><span>75 dakika, ₺3.600'den</span><a href="#randevu" data-service="guasha">Yer ayırt</a></p>
+        </article>
+
+        <p class="cue sub" data-in="hall:3" data-out="hall:14">Kapıdan girdiğinizde şehir susar.</p>
+        <h2 class="cue big big--hall" data-in="hall:16" data-out="hall:33">Sükûnet</h2>
+        <article class="cue card card--spa" data-in="hall:36" data-out="hall:45.5">
+          <h3>Spa ve Signature Masaj</h3>
+          <p>Keten, orkide ve mum ışığı. Süitte sizden başka kimse yok.</p>
+          <p class="card__foot"><span>90 dakika, ₺5.400'den</span><a href="#randevu" data-service="spa">Yer ayırt</a></p>
+        </article>
+        <p class="cue sub" data-in="hall:48.5" data-out="hall:57">Şimdi başınızı kaldırın.</p>
+
+        <div class="cue cue--last" data-in="hall:61.4" data-out="end">
+          <h2>Başrol sizin.</h2>
+          <div class="actions">
+            <a class="btn btn--dark" href="#randevu">Randevu al</a>
+            <a class="btn btn--line" href="#bakimlar">Bakımları görün</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="reel" role="group" aria-label="Film kontrolleri">
+        <button class="ic" type="button" data-play aria-pressed="false" aria-label="Filmi oynat"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M8 5.5v13l10.5-6.5z"/><path class="on" d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"/></svg></button>
+        <div class="reel__track">
+          <div class="reel__marks">
+            <button type="button" data-go="drop:0" data-to="drop:4">Işıltı</button>
+            <button type="button" data-go="ritual:0" data-to="ritual:6">Ritüel</button>
+            <button type="button" data-go="hall:0" data-to="hall:6">Sükûnet</button>
+            <button type="button" data-go="hall:46" data-to="hall:47.5">Lumière</button>
+          </div>
+          <div class="reel__line"><i class="reel__fill"></i></div>
+          <input id="film-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Filmde ilerleyin">
+        </div>
+        <span class="reel__code" aria-hidden="true">00:00</span>
+        <button class="ic" type="button" data-sound aria-pressed="false" aria-label="Sesi aç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path class="on wave" d="M15.3 9.2a4 4 0 010 5.6M17.8 6.8a7.4 7.4 0 010 10.4"/><path class="off wave" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
       </div>
     </div>
+  </section>
 
-    <!-- SCROLL JOURNEY -->
-    <section class="journey" id="yolculuk" aria-label="Lumière yolculuğu: hizmetlerimiz">
-      <div class="journey__sticky">
-        <canvas id="journey-canvas" aria-hidden="true"></canvas>
-        <div class="journey__shade" aria-hidden="true"></div>
+  <!-- ==================================================== BAKIMLAR -->
+  <section class="acts" id="bakimlar" data-tone="light" aria-labelledby="acts-title">
+    <div class="acts__head wrap">
+      <h2 id="acts-title">Üç sahne, üç bakım</h2>
+      <p>Filmde gördüğünüz her sahne bir seansa karşılık gelir. Seansların dakika dakika akışı aşağıda.</p>
+    </div>
 
-        <nav class="journey__index" aria-label="Yolculuk bölümleri">
-          <span class="journey__bar" aria-hidden="true"><i></i></span>
-          <ol>
-            <li><button type="button"><span>I</span>Cilt</button></li>
-            <li><button type="button"><span>II</span>Ritüel</button></li>
-            <li><button type="button"><span>III</span>Spa</button></li>
-            <li><button type="button"><span>IV</span>Lumière</button></li>
+    <article class="act" id="bakim-serum">
+      <div class="act__in">
+        <div class="act__pic"><img src="assets/serum.webp" width="896" height="1120" alt="Altın kapaklı, damlalıklı buzlu cam serum şişesi; gül yaprakları ve sıvı altın arasında" loading="lazy"></div>
+        <div class="act__txt">
+          <h3>Cilt Bakımı ve Serum Terapisi</h3>
+          <ol class="flow" style="--t:60" aria-label="60 dakikalık seansın akışı">
+            <li style="--s:0;--m:10"><span>Temizleme</span><b>10 dk</b></li>
+            <li style="--s:10;--m:10"><span>Cilt analizi</span><b>10 dk</b></li>
+            <li style="--s:20;--m:15"><span>Buhar ve peeling</span><b>15 dk</b></li>
+            <li style="--s:35;--m:15"><span>Kişisel serum</span><b>15 dk</b></li>
+            <li style="--s:50;--m:10"><span>Maske ve nem</span><b>10 dk</b></li>
           </ol>
-        </nav>
-
-        <article class="chapter" data-from="-0.08" data-to="0.27">
-          <h2 class="chapter__title">Işıltı</h2>
-          <div class="chapter__detail">
-            <p class="eyebrow">Bölüm I · Cilt Bakımı</p>
-            <h3>Serum terapisi, 24 ayar altınla</h3>
-            <p>Peptit ve hyalüronik asit kokteyli, cildinizin nem haritasına göre damla damla hazırlanır.</p>
-            <p class="chapter__meta">60 dk · ₺4.200'den</p>
+          <p class="act__cost"><span>60 dakika</span><strong>₺4.200<small>'den</small></strong></p>
+          <div class="actions">
+            <a class="btn btn--dark" href="#randevu" data-service="serum">Yer ayırt</a>
+            <a class="btn btn--line" href="#film" data-scene="drop:4">Sahneyi izle</a>
           </div>
-        </article>
-
-        <article class="chapter chapter--right" data-from="0.31" data-to="0.53">
-          <h2 class="chapter__title">Ritüel</h2>
-          <div class="chapter__detail">
-            <p class="eyebrow">Bölüm II · Yüz Ritüelleri</p>
-            <h3>Yeşim ve altın taşlarla kontür</h3>
-            <p>Gua sha ile lenf drenajı, heykelsi yüz hatları ve tek seansta görünür lifting etkisi.</p>
-            <p class="chapter__meta">75 dk · ₺3.600'den</p>
-          </div>
-        </article>
-
-        <article class="chapter" data-from="0.56" data-to="0.79">
-          <h2 class="chapter__title">Sükûnet</h2>
-          <div class="chapter__detail">
-            <p class="eyebrow">Bölüm III · Spa & Masaj</p>
-            <h3>Traverten süitlerde derin dinlenme</h3>
-            <p>Sıcak taş, aromaterapi ve tam vücut yenilenme; yalnızca size ayrılmış, sessiz bir alanda.</p>
-            <p class="chapter__meta">90 dk · ₺5.400'den</p>
-          </div>
-        </article>
-
-        <article class="chapter chapter--center" data-from="0.84" data-to="1.12">
-          <h2 class="chapter__title">Lumière</h2>
-          <div class="chapter__detail">
-            <p class="eyebrow">Bölüm IV · Size özel</p>
-            <h3>Ritüeliniz burada başlıyor</h3>
-            <p>Cilt analizinizle birlikte size özel bir program tasarlayalım.</p>
-            <a href="#randevu" class="btn btn--gold">Randevu Oluştur</a>
-          </div>
-        </article>
-
-        <p class="journey__hint" aria-hidden="true">Kaydırın</p>
+        </div>
       </div>
-    </section>
+    </article>
 
-    <!-- SERVICES -->
-    <section class="section services" id="hizmetler" aria-labelledby="services-title">
-      <div class="section__head">
-        <p class="eyebrow reveal">01 — Hizmetler</p>
-        <h2 id="services-title" class="reveal">Ciltiniz için <em>küratörlü</em> bir koleksiyon</h2>
-        <p class="section__lead reveal">Her uygulama, cilt analiziniz ve yaşam ritminiz üzerine kurgulanır. Hiçbir ritüel iki kez aynı değildir.</p>
-      </div>
-
-      <div class="cards">
-        <article class="card tilt reveal">
-          <div class="card__media" style="--img:url('assets/serum.webp')"><video muted loop playsinline preload="none" aria-hidden="true" data-src="assets/serum.mp4"></video></div>
-          <div class="card__body">
-            <span class="card__no">I</span>
-            <h3>Cilt Bakımı & Serum Terapisi</h3>
-            <p>24 ayar altın, peptit ve hyalüronik asit kokteylleriyle derin nem ve aydınlık.</p>
-            <ul class="card__tags"><li>60 dk</li><li>₺4.200'den</li></ul>
+    <article class="act act--flip" id="bakim-guasha">
+      <div class="act__in">
+        <div class="act__pic"><img src="assets/gua-sha.webp" width="896" height="1120" alt="İpek ve mermer taşların üzerinde altın kollu yüz rulosu ile altın gua sha taşı" loading="lazy"></div>
+        <div class="act__txt">
+          <h3>Yüz Ritüelleri ve Gua Sha</h3>
+          <ol class="flow" style="--t:75" aria-label="75 dakikalık seansın akışı">
+            <li style="--s:0;--m:10"><span>Temizleme</span><b>10 dk</b></li>
+            <li style="--s:10;--m:10"><span>Ilık yağla hazırlık</span><b>10 dk</b></li>
+            <li style="--s:20;--m:30"><span>Yüz, boyun ve dekolteye gua sha</span><b>30 dk</b></li>
+            <li style="--s:50;--m:15"><span>Soğuk taş rulo</span><b>15 dk</b></li>
+            <li style="--s:65;--m:10"><span>Nem bakımı</span><b>10 dk</b></li>
+          </ol>
+          <p class="act__cost"><span>75 dakika</span><strong>₺3.600<small>'den</small></strong></p>
+          <div class="actions">
+            <a class="btn btn--dark" href="#randevu" data-service="guasha">Yer ayırt</a>
+            <a class="btn btn--line" href="#film" data-scene="ritual:6">Sahneyi izle</a>
           </div>
-        </article>
-        <article class="card tilt reveal">
-          <div class="card__media" style="--img:url('assets/gua-sha.webp')"><video muted loop playsinline preload="none" aria-hidden="true" data-src="assets/gua-sha.mp4"></video></div>
-          <div class="card__body">
-            <span class="card__no">II</span>
-            <h3>Yüz Ritüelleri & Gua Sha</h3>
-            <p>Yeşim ve altın taşlarla lenf drenajı, heykelsi kontür ve anında lifting etkisi.</p>
-            <ul class="card__tags"><li>75 dk</li><li>₺3.600'den</li></ul>
-          </div>
-        </article>
-        <article class="card tilt reveal">
-          <div class="card__media" style="--img:url('assets/spa.webp')"><video muted loop playsinline preload="none" aria-hidden="true" data-src="assets/spa.mp4"></video></div>
-          <div class="card__body">
-            <span class="card__no">III</span>
-            <h3>Spa & Signature Masaj</h3>
-            <p>Traverten süitlerde sıcak taş, aromaterapi ve tam vücut yenilenme.</p>
-            <ul class="card__tags"><li>90 dk</li><li>₺5.400'den</li></ul>
-          </div>
-        </article>
+        </div>
       </div>
-    </section>
+    </article>
 
-    <!-- EXPERIENCE: 3D OBJECT + COPY -->
-    <section class="section experience" id="deneyim" aria-labelledby="exp-title">
-      <div class="experience__stage">
-        <canvas id="orb-canvas" aria-label="Döndürülebilir 3D altın küre animasyonu" role="img"></canvas>
-        <p class="experience__hint">Sürükleyin · döndürün</p>
+    <article class="act" id="bakim-spa">
+      <div class="act__in">
+        <div class="act__pic"><img src="assets/spa.webp" width="896" height="1120" alt="Traverten kemerli spa süiti; keten örtülü masaj yatağı, mumlar ve beyaz orkide" loading="lazy"></div>
+        <div class="act__txt">
+          <h3>Spa ve Signature Masaj</h3>
+          <ol class="flow" style="--t:90" aria-label="90 dakikalık seansın akışı">
+            <li style="--s:0;--m:10"><span>Ayak banyosu</span><b>10 dk</b></li>
+            <li style="--s:10;--m:20"><span>Sıcak taş</span><b>20 dk</b></li>
+            <li style="--s:30;--m:45"><span>Tam vücut masajı</span><b>45 dk</b></li>
+            <li style="--s:75;--m:15"><span>Dinlenme ve bitki çayı</span><b>15 dk</b></li>
+          </ol>
+          <p class="act__cost"><span>90 dakika</span><strong>₺5.400<small>'den</small></strong></p>
+          <div class="actions">
+            <a class="btn btn--dark" href="#randevu" data-service="spa">Yer ayırt</a>
+            <a class="btn btn--line" href="#film" data-scene="hall:6">Sahneyi izle</a>
+          </div>
+        </div>
       </div>
-      <div class="experience__copy">
-        <p class="eyebrow reveal">02 — Deneyim</p>
-        <h2 id="exp-title" class="reveal">Bilim ile <em>zarafetin</em> kesiştiği yer</h2>
-        <p class="reveal">Dermatologlar ve estetisyenlerden oluşan ekibimiz, 3D cilt haritalama ile cildinizi katman katman analiz eder. Ardından size özel bir ritüel tasarlanır.</p>
-        <ul class="features">
-          <li class="reveal"><span>◇</span><div><h4>3D Cilt Analizi</h4><p>Nem, pigment ve elastikiyet haritası; 12 dakikada.</p></div></li>
-          <li class="reveal"><span>◇</span><div><h4>Medikal Sınıf Teknoloji</h4><p>FDA onaylı lazer, RF ve LED sistemleri.</p></div></li>
-          <li class="reveal"><span>◇</span><div><h4>Özel Süitler</h4><p>Yalnızca size ayrılmış, sessiz ve mahrem alanlar.</p></div></li>
-        </ul>
-      </div>
-    </section>
+    </article>
+  </section>
 
-    <!-- RITUALS / PROCESS -->
-    <section class="section rituals" id="ritueller" aria-labelledby="rit-title">
-      <div class="section__head">
-        <p class="eyebrow reveal">03 — Ritüel</p>
-        <h2 id="rit-title" class="reveal">Dört adımda <em>Lumière</em> deneyimi</h2>
-      </div>
+  <!-- ==================================================== ZİYARET -->
+  <section class="visit" id="ziyaret" data-tone="light" aria-labelledby="visit-title">
+    <div class="strip" aria-hidden="true"><div class="strip__run"></div></div>
+    <div class="wrap">
+      <h2 id="visit-title">Ziyaretiniz nasıl geçer?</h2>
       <ol class="steps">
-        <li class="step reveal"><span class="step__n">01</span><h3>Karşılama</h3><p>Bitki çayı ve kişisel danışmanınızla tanışma.</p></li>
-        <li class="step reveal"><span class="step__n">02</span><h3>Analiz</h3><p>3D cilt haritalama ve ihtiyaç değerlendirmesi.</p></li>
-        <li class="step reveal"><span class="step__n">03</span><h3>Ritüel</h3><p>Size özel kurgulanmış uygulama, özel süitte.</p></li>
-        <li class="step reveal"><span class="step__n">04</span><h3>Devamlılık</h3><p>Evde bakım reçetesi ve takip randevusu.</p></li>
+        <li><h3>Karşılama</h3><p>Bitki çayınızı içerken danışmanınızla tanışır, beklentinizi konuşursunuz.</p></li>
+        <li><h3>Analiz</h3><p>Cildinizin nem, ton ve hassasiyetine bakılır; seans buna göre kurulur.</p></li>
+        <li><h3>Bakım</h3><p>Süitin kapısı kapanır. Bundan sonrası yavaş çekim.</p></li>
+        <li><h3>Sonrası</h3><p>Evde uygulayacağınız bakım yazılı olarak verilir, sıradaki seans planlanır.</p></li>
       </ol>
-    </section>
+    </div>
+  </section>
 
-    <!-- PACKAGES -->
-    <section class="section packages" aria-labelledby="pkg-title">
-      <div class="section__head">
-        <p class="eyebrow reveal">04 — Üyelik</p>
-        <h2 id="pkg-title" class="reveal">Ayrıcalık <em>paketleri</em></h2>
-      </div>
-      <div class="pricing">
-        <article class="price reveal">
+  <!-- ==================================================== ÜYELİK -->
+  <section class="members" id="uyelik" data-tone="dark" aria-labelledby="members-title">
+    <div class="wrap">
+      <h2 id="members-title">Üyelik</h2>
+      <p class="lead">Düzenli gelenler için aylık üç program.</p>
+      <div class="plans">
+        <article class="plan">
           <h3>Éclat</h3>
-          <p class="price__amount">₺9.900<span>/ay</span></p>
-          <ul><li>2 yüz ritüeli</li><li>Aylık cilt analizi</li><li>%10 ürün indirimi</li></ul>
-          <a href="#randevu" class="btn btn--line">Seç</a>
+          <p class="plan__cost">₺9.900 <span>aylık</span></p>
+          <ul><li>Ayda 2 yüz ritüeli</li><li>Aylık cilt analizi</li><li>Ürünlerde %10 indirim</li></ul>
+          <a class="btn btn--line" href="#randevu" data-service="eclat">Éclat'yı seç</a>
         </article>
-        <article class="price price--featured reveal">
-          <span class="price__badge">En çok tercih edilen</span>
+        <article class="plan plan--main">
           <h3>Lumière</h3>
-          <p class="price__amount">₺18.500<span>/ay</span></p>
-          <ul><li>4 ritüel + 1 masaj</li><li>Öncelikli randevu</li><li>Özel süit erişimi</li><li>%20 ürün indirimi</li></ul>
-          <a href="#randevu" class="btn btn--gold">Seç</a>
+          <p class="plan__cost">₺18.500 <span>aylık</span></p>
+          <ul><li>Ayda 4 yüz ritüeli ve 1 masaj</li><li>Öncelikli randevu</li><li>Özel süit</li><li>Ürünlerde %20 indirim</li></ul>
+          <a class="btn btn--gold" href="#randevu" data-service="lumiere">Lumière'i seç</a>
         </article>
-        <article class="price reveal">
+        <article class="plan">
           <h3>Prestige</h3>
-          <p class="price__amount">₺32.000<span>/ay</span></p>
-          <ul><li>Sınırsız ritüel</li><li>Kişisel estetisyen</li><li>Evde VIP hizmet</li><li>Şoförlü transfer</li></ul>
-          <a href="#randevu" class="btn btn--line">Seç</a>
+          <p class="plan__cost">₺32.000 <span>aylık</span></p>
+          <ul><li>Sınırsız ritüel</li><li>Kişisel estetisyen</li><li>Evde bakım</li><li>Şoförlü transfer</li></ul>
+          <a class="btn btn--line" href="#randevu" data-service="prestige">Prestige'i seç</a>
         </article>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- TESTIMONIALS -->
-    <section class="section testimonials" id="yorumlar" aria-labelledby="t-title">
-      <p class="eyebrow reveal">05 — Misafirlerimiz</p>
-      <h2 id="t-title" class="visually-hidden">Misafir yorumları</h2>
-      <div class="quotes" aria-live="polite">
-        <blockquote class="quote is-active">
-          <p>“İstanbul'da yaşadığım en huzurlu iki saat. Cildim haftalardır bu kadar parlak olmamıştı.”</p>
-          <cite>Elif A. — Lumière üyesi</cite>
-        </blockquote>
-        <blockquote class="quote">
-          <p>“Detaylara gösterilen özen inanılmaz. Gerçek bir lüks deneyim, her şey kusursuz.”</p>
-          <cite>Selin K. — Prestige üyesi</cite>
-        </blockquote>
-        <blockquote class="quote">
-          <p>“3D cilt analizi ile neye ihtiyacım olduğunu ilk kez gerçekten anladım.”</p>
-          <cite>Deniz Y. — Misafir</cite>
-        </blockquote>
+  <!-- ==================================================== RANDEVU -->
+  <section class="booking" id="randevu" data-tone="dark" aria-labelledby="booking-title">
+    <div class="booking__beam" aria-hidden="true"></div>
+    <div class="wrap booking__grid">
+      <div class="ticket" id="ticket" aria-hidden="true">
+        <div class="ticket__main">
+          <p class="ticket__brand">Maison Lumière</p>
+          <p class="ticket__role">Başrolde</p>
+          <p class="ticket__name" id="t-name">Siz</p>
+          <p class="ticket__what" id="t-service">Cilt Bakımı ve Serum Terapisi</p>
+          <dl>
+            <div><dt>Gün</dt><dd id="t-day"></dd></div>
+            <div><dt>Seans</dt><dd id="t-time"></dd></div>
+            <div><dt>Süre</dt><dd id="t-min">60 dk</dd></div>
+          </dl>
+        </div>
+        <div class="ticket__stub"><span>Tek kişilik</span></div>
       </div>
-      <div class="quotes__dots" role="tablist" aria-label="Yorum seçimi">
-        <button role="tab" aria-selected="true" aria-label="Yorum 1"></button>
-        <button role="tab" aria-selected="false" aria-label="Yorum 2"></button>
-        <button role="tab" aria-selected="false" aria-label="Yorum 3"></button>
+
+      <div class="booking__form">
+        <h2 id="booking-title">Seansınızı seçin</h2>
+        <form id="booking" novalidate>
+          <div class="field">
+            <label for="f-name">Ad soyad</label>
+            <input id="f-name" name="name" type="text" required autocomplete="name" maxlength="60" aria-describedby="e-name">
+            <p class="err" id="e-name" hidden>Bilete yazabilmemiz için adınız gerekli.</p>
+          </div>
+          <div class="field">
+            <label for="f-phone">Telefon</label>
+            <input id="f-phone" name="phone" type="tel" inputmode="tel" required autocomplete="tel" pattern="[0-9+ \(\)\-]{10,20}" aria-describedby="e-phone">
+            <p class="err" id="e-phone" hidden>En az 10 haneli bir numara yazın.</p>
+          </div>
+          <div class="field field--wide">
+            <label for="f-service">Bakım</label>
+            <select id="f-service" name="service">
+              <optgroup label="Seanslar">
+                <option value="serum" data-min="60">Cilt Bakımı ve Serum Terapisi</option>
+                <option value="guasha" data-min="75">Yüz Ritüelleri ve Gua Sha</option>
+                <option value="spa" data-min="90">Spa ve Signature Masaj</option>
+              </optgroup>
+              <optgroup label="Üyelikler">
+                <option value="eclat" data-min="30">Éclat üyeliği, tanışma</option>
+                <option value="lumiere" data-min="30">Lumière üyeliği, tanışma</option>
+                <option value="prestige" data-min="30">Prestige üyeliği, tanışma</option>
+              </optgroup>
+            </select>
+          </div>
+          <fieldset class="field field--wide">
+            <legend>Gün</legend>
+            <div class="days" id="days"></div>
+          </fieldset>
+          <fieldset class="field field--wide">
+            <legend>Seans</legend>
+            <div class="times" id="times"></div>
+          </fieldset>
+          <button class="btn btn--gold field--wide" type="submit">Bileti hazırla</button>
+          <p class="done field--wide" role="status" id="done"></p>
+        </form>
       </div>
-    </section>
+    </div>
+  </section>
+</main>
 
-    <!-- BOOKING -->
-    <section class="section booking" id="randevu" aria-labelledby="b-title">
-      <div class="booking__copy">
-        <p class="eyebrow reveal">06 — Randevu</p>
-        <h2 id="b-title" class="reveal">Size özel <em>zamanı</em> ayıralım</h2>
-        <p class="reveal">Formu doldurun; kişisel danışmanınız 2 saat içinde sizi arasın.</p>
-        <div class="booking__info reveal" id="iletisim">
-          <p><span>Adres</span>Abdi İpekçi Cd. No:00, Nişantaşı</p>
-          <p><span>Telefon</span><a href="tel:+902120000000">+90 212 000 00 00</a></p>
-          <p><span>Saatler</span>Pzt–Cmt 09:00–21:00</p>
-        </div>
-      </div>
-      <form class="form reveal" novalidate>
-        <div class="field">
-          <input id="f-name" name="name" type="text" placeholder=" " required autocomplete="name">
-          <label for="f-name">Ad Soyad</label>
-        </div>
-        <div class="field">
-          <input id="f-phone" name="phone" type="tel" placeholder=" " required autocomplete="tel" pattern="[0-9+ ()-]{10,}">
-          <label for="f-phone">Telefon</label>
-        </div>
-        <div class="field">
-          <select id="f-service" name="service" required>
-            <option value="" disabled selected hidden></option>
-            <option>Cilt Bakımı & Serum Terapisi</option>
-            <option>Yüz Ritüelleri & Gua Sha</option>
-            <option>Spa & Signature Masaj</option>
-            <option>Medikal Estetik Danışmanlığı</option>
-          </select>
-          <label for="f-service">Hizmet</label>
-        </div>
-        <div class="field">
-          <input id="f-date" name="date" type="date" placeholder=" " required>
-          <label for="f-date" class="label--fixed">Tercih edilen tarih</label>
-        </div>
-        <button type="submit" class="btn btn--gold btn--block magnetic">Randevu Talep Et</button>
-        <p class="form__msg" role="status"></p>
-      </form>
-    </section>
-  </main>
+<!-- ====================================================== JENERİK -->
+<footer class="credits" id="iletisim" data-tone="dark">
+  <div class="wrap">
+    <dl class="roll">
+      <div><dt>Başrolde</dt><dd id="c-name">Siz</dd></div>
+      <div><dt>Işıltı</dt><dd>Cilt Bakımı ve Serum Terapisi</dd></div>
+      <div><dt>Ritüel</dt><dd>Yüz Ritüelleri ve Gua Sha</dd></div>
+      <div><dt>Sükûnet</dt><dd>Spa ve Signature Masaj</dd></div>
+      <div class="roll__gap"><dt>Mekân</dt><dd>Abdi İpekçi Cd. No:00<br>Nişantaşı, İstanbul</dd></div>
+      <div><dt>Seans saatleri</dt><dd>Pazartesi–Cumartesi<br>09.00–21.00</dd></div>
+      <div><dt>Telefon</dt><dd><a href="tel:+902120000000">+90 212 000 00 00</a></dd></div>
+      <div class="roll__gap"><dt>Görüntü ve müzik</dt><dd>Bu site için bilgisayarda üretildi</dd></div>
+    </dl>
+    <p class="wordmark">Maison Lumière</p>
+    <button class="btn btn--line" type="button" id="rewind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12l-8-6zM21 6v12l-8-6z" fill="currentColor"/></svg>Filmi başa sar</button>
+    <p class="small">© 2026 Maison Lumière. Adres, telefon, fiyatlar, seans akışları ve üyelik içerikleri örnektir.</p>
+  </div>
+</footer>
 
-  <footer class="footer">
-    <div class="footer__brand">Maison <em>Lumière</em></div>
-    <p>© 2026 Maison Lumière. Tüm hakları saklıdır.</p>
-    <nav aria-label="Sosyal medya"><a href="#">Instagram</a><a href="#">Pinterest</a><a href="#">WhatsApp</a></nav>
-  </footer>
+<div class="cut" aria-hidden="true"></div>
 
-  <div class="cursor" aria-hidden="true"></div>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script>
-    window.ML_ASSETS = { hero: 'assets/hero.webp', serum: 'assets/serum.webp', guasha: 'assets/gua-sha.webp', spa: 'assets/spa.webp', bottle: 'assets/bottle.webp' };
-  </script>
-  <script src="main.js"></script>
-  <script src="journey.js"></script>
+<script src="film.js"></script>
+<script src="main.js"></script>
 </body>
 </html>
